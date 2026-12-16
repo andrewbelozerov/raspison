@@ -6,7 +6,7 @@
 <meta name="theme-color" content="">
 <meta name="color-scheme" content="light dark">
 <title data-i18n="app.title">Расписон</title>
-<meta name="schedule-release" content="SCHOOL-UI-05-R5.21">
+<meta name="schedule-release" content="SCHOOL-UI-05-R5.22">
 <meta property="og:type" content="website"><meta property="og:title" content="Расписон — школьное расписание"><meta property="og:description" content="6 класс · 2026/27. Расписание на день и неделю, время выхода, подготовка к урокам и учебная статистика.">
 <style id="design-foundation">
 /* GENERATED DESIGN FOUNDATION: edit canonical.json, then build.py. */
@@ -1304,7 +1304,7 @@ const Design=Object.freeze({
 :root[data-ux-context=C] #app .uxr1-weather-point{white-space:normal;flex-wrap:wrap;max-width:100%;}
 #app .day-weather-caption{font-size:.875rem;color:var(--r2-muted);overflow-wrap:anywhere;}
 </style>
-<meta name="ds04-release" content="SCHOOL-UI-05-R5.21"><meta name="robots" content="noindex,nofollow"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icons/apple-touch-icon-db3c7a6275e9.png"><link rel="icon" href="./icons/favicon-32-f44a7926e69d.png"><style id="ds04-delivery">/* Delivery controls only; existing Carbon semantic tokens. */
+<meta name="ds04-release" content="SCHOOL-UI-05-R5.22"><meta name="robots" content="noindex,nofollow"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icons/apple-touch-icon-db3c7a6275e9.png"><link rel="icon" href="./icons/favicon-32-f44a7926e69d.png"><style id="ds04-delivery">/* Delivery controls only; existing Carbon semantic tokens. */
 
 @media(max-height:480px){:root{--dg-rhythm-section:var(--dg-rhythm-item);--dg-rhythm-module:var(--dg-rhythm-item);}}
 
@@ -2938,7 +2938,7 @@ function showMenu(forceFallback=false,focusKey=null,feedback=''){
  function go(target){if(!mIsOwner(c)||mLocked(c)||c.dirty)return;c.d.close();app.menuRoute(target);}
  r.append(mlink(mt(14),'calendar',()=>go('calendar'),'calendar'));if(pref.adultMode){r.append(mlink(mt(15),'chart',()=>go('year'),'year'));}else{r.append(mlink(mt(12),'calendar',()=>go('year'),'year'));}if(app.hasSubjects())r.append(mlink(mt(13),'chart',()=>go('subjects'),'subjects'));
  if(secure){z.append(mlink(mt(16)==='Поделиться'?'Поделиться приложением':mt(16),'share',()=>showShare(false,()=>showMenu(false,'share')),'share','child'));if(routeNow()!=='standalone'){const i=mlink(routeNow()==='manual'?t('howInstall'):mt(48),'download',()=>install(false,()=>showMenu(false,'install')),'install',routeNow()==='manual'?'child':'command');i.dataset.menuInstall='';z.append(i);}}
- if(!z.children.length)z.remove();const foot=node('footer',null,'m-footer');foot.className='family-sign';foot.innerHTML='<span>R5.21</span><span>Matthew <b>EDU</b></span>';p.append(status,foot);
+ if(!z.children.length)z.remove();const foot=node('footer',null,'m-footer');foot.className='family-sign';foot.innerHTML='<span>R5.22</span><span>Matthew <b>EDU</b></span>';p.append(status,foot);
  const d=menuDialog('Расписон',p,'root');if(!d)return;c=mContext(d,p,status);language.bindRegister();if(focusKey)d.querySelector('[data-field="'+focusKey+'"],[data-menu-key="'+focusKey+'"]')?.focus({preventScroll:true});return d;
 }
 function lockDraft(c,panel,cancel){c.dirty=true;for(const e of c.d.querySelectorAll('button,select,input'))if(!panel.contains(e)&&!e.classList.contains('ds04-close'))e.disabled=true;const close=c.d.querySelector('.ds04-close');const ask=()=>{if(mLocked(c))return;let confirm=panel.querySelector('.m-discard');if(confirm)return;confirm=node('div',null,'m-discard m-editor');confirm.append(node('p',mt(44),'m-note'));const a=node('div',null,'m-actions');a.append(mbutton(mt(45),()=>confirm.remove()),mbutton(mt(46),()=>{c.dirty=false;c.d.close()},true));confirm.append(a);panel.append(confirm);};c.discard=ask;close.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();ask();},true);}
@@ -3740,7 +3740,14 @@ details[open]>[data-control="C05"]:where(summary)::after,[aria-expanded=true] [d
 :root[data-theme=dark]{--p07-surface:#303030;--p07-muted:#bcbcbc;--p07-dot:#808080}
 /* COMPOSITION01: one geometry owner for the normal Day surface. */
 #app .schedule-content[data-view=day]{--day-inset:16px;--day-section-gap:20px;--day-core-gap:12px;--day-row-gap:4px;--day-row-min:2.5rem;--day-event-min:2.25rem;padding-block-end:24px}
-#app .schedule-content[data-view=day]>.day-core:not([hidden]){margin-block:12px 0}
+#app .schedule-content[data-view=day]>.day-core:not([hidden]){margin-block:0;border-start-start-radius:0;border-start-end-radius:0}
+#app .schedule-content[data-view=day]:has(>.day-core:not([hidden]))>.day-nav{margin:12px 0 0;padding:12px var(--day-inset) 8px;background:var(--p07-surface);border-radius:16px 16px 0 0}
+#app .schedule-content[data-view=day]:has(>.day-core:not([hidden]))>.date-return:not(:empty){margin:0;padding:0 var(--day-inset);background:var(--p07-surface)}
+#app .schedule-content[data-view=day]>.day-nav [data-day][aria-current=date] .date-number{font-weight:400}
+#app .schedule-content[data-view=day]>.day-nav [data-day][aria-pressed=true] .date-number{outline:none;font-weight:400;background:color-mix(in srgb,var(--p07-surface) 86%,var(--r2-fg))}
+#app .schedule-content[data-view=day]>.day-nav [data-day][aria-pressed=true]:is([data-r2-kind=event],[data-r2-kind=extra]) .date-number{background:color-mix(in srgb,var(--r2-date-bg) 82%,var(--r2-fg));color:var(--r2-date-ink)}
+#app .schedule-content[data-view=day]>.day-nav [data-day][aria-pressed=true][data-r2-kind=rest] .date-number{background:color-mix(in srgb,var(--r2-rest) 75%,#000);color:var(--r2-onRest)}
+@media(forced-colors:active){#app .schedule-content[data-view=day]>.day-nav [data-day][aria-pressed=true] .date-number{outline:2px solid Highlight;outline-offset:-2px;background:Highlight;color:HighlightText}}
 #app .schedule-content[data-view=day]>.day-upcoming{display:grid;gap:var(--day-row-gap);margin-block-start:var(--day-section-gap);padding-inline:var(--day-inset);padding-block:0;min-width:0;overflow-wrap:anywhere}
 #app .day-upcoming h2{font-size:1rem;line-height:1.4;font-weight:500;margin:0}
 #app .day-upcoming-list{display:grid;gap:var(--day-row-gap);margin:0;padding:0;list-style:none}
@@ -3768,7 +3775,7 @@ details[open]>[data-control="C05"]:where(summary)::after,[aria-expanded=true] [d
 #app .day-core .uxr1-weather-point:not(:has(.day-weather-caption)) .uxr1-weather-icon{grid-column:1}
 #app .day-core .uxr1-weather-point:not(:has(.day-weather-caption)) .uxr1-weather-temp{grid-column:2}
 #app .day-core .operational-value{font-size:1.5rem;font-weight:600}
-#app .day-core .operational-context{font-size:.875rem;color:var(--p07-muted)}
+#app .day-core .operational-context{font-size:.875rem;color:var(--p07-muted);margin-inline-start:0}
 #app .day-core .day-lesson:not([data-temporal-surface=lesson]):not(.is-cancelled){background:transparent}
 #app .day-core .day-lesson .slot-number{border-radius:7px;width:max(28px,1.75rem);min-width:max(28px,1.75rem);min-height:max(28px,1.75rem);height:max(28px,1.75rem);align-self:start}
 #app .day-core>.lesson-list{--dg-lesson-day-gap:var(--day-row-gap);gap:var(--dg-lesson-day-gap);grid-auto-rows:auto;align-content:start}
@@ -6143,7 +6150,6 @@ globalThis.Editor = (() => {
       const line=node('span','operational-answer');
       const context=node('span','operational-context',parts.context);
       if(message.kind==='next_lesson')context.textContent=infoWords('next');
-      if(message.kind==='departure'&&message.target)context.textContent=parts.context+' · '+message.target;
       line.append(node('span','operational-value',parts.value),document.createTextNode(' '),context);
       out.append(line);
     }else if(parts.text)out.append(node('span',message.kind.startsWith('uncertain_')?'caution':message.amount!=null||message.kind==='leave'?'emphasis':'',parts.text));
