@@ -6,7 +6,7 @@
 <meta name="theme-color" content="">
 <meta name="color-scheme" content="light dark">
 <title data-i18n="app.title">Расписон</title>
-<meta name="schedule-release" content="SCHOOL-UI-05-R5.22">
+<meta name="schedule-release" content="SCHOOL-UI-05-R5.23">
 <meta property="og:type" content="website"><meta property="og:title" content="Расписон — школьное расписание"><meta property="og:description" content="6 класс · 2026/27. Расписание на день и неделю, время выхода, подготовка к урокам и учебная статистика.">
 <style id="design-foundation">
 /* GENERATED DESIGN FOUNDATION: edit canonical.json, then build.py. */
@@ -1304,7 +1304,7 @@ const Design=Object.freeze({
 :root[data-ux-context=C] #app .uxr1-weather-point{white-space:normal;flex-wrap:wrap;max-width:100%;}
 #app .day-weather-caption{font-size:.875rem;color:var(--r2-muted);overflow-wrap:anywhere;}
 </style>
-<meta name="ds04-release" content="SCHOOL-UI-05-R5.22"><meta name="robots" content="noindex,nofollow"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icons/apple-touch-icon-db3c7a6275e9.png"><link rel="icon" href="./icons/favicon-32-f44a7926e69d.png"><style id="ds04-delivery">/* Delivery controls only; existing Carbon semantic tokens. */
+<meta name="ds04-release" content="SCHOOL-UI-05-R5.23"><meta name="robots" content="noindex,nofollow"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icons/apple-touch-icon-db3c7a6275e9.png"><link rel="icon" href="./icons/favicon-32-f44a7926e69d.png"><style id="ds04-delivery">/* Delivery controls only; existing Carbon semantic tokens. */
 
 @media(max-height:480px){:root{--dg-rhythm-section:var(--dg-rhythm-item);--dg-rhythm-module:var(--dg-rhythm-item);}}
 
@@ -2938,7 +2938,7 @@ function showMenu(forceFallback=false,focusKey=null,feedback=''){
  function go(target){if(!mIsOwner(c)||mLocked(c)||c.dirty)return;c.d.close();app.menuRoute(target);}
  r.append(mlink(mt(14),'calendar',()=>go('calendar'),'calendar'));if(pref.adultMode){r.append(mlink(mt(15),'chart',()=>go('year'),'year'));}else{r.append(mlink(mt(12),'calendar',()=>go('year'),'year'));}if(app.hasSubjects())r.append(mlink(mt(13),'chart',()=>go('subjects'),'subjects'));
  if(secure){z.append(mlink(mt(16)==='Поделиться'?'Поделиться приложением':mt(16),'share',()=>showShare(false,()=>showMenu(false,'share')),'share','child'));if(routeNow()!=='standalone'){const i=mlink(routeNow()==='manual'?t('howInstall'):mt(48),'download',()=>install(false,()=>showMenu(false,'install')),'install',routeNow()==='manual'?'child':'command');i.dataset.menuInstall='';z.append(i);}}
- if(!z.children.length)z.remove();const foot=node('footer',null,'m-footer');foot.className='family-sign';foot.innerHTML='<span>R5.22</span><span>Matthew <b>EDU</b></span>';p.append(status,foot);
+ if(!z.children.length)z.remove();const foot=node('footer',null,'m-footer');foot.className='family-sign';foot.innerHTML='<span>R5.23</span><span>Matthew <b>EDU</b></span>';p.append(status,foot);
  const d=menuDialog('Расписон',p,'root');if(!d)return;c=mContext(d,p,status);language.bindRegister();if(focusKey)d.querySelector('[data-field="'+focusKey+'"],[data-menu-key="'+focusKey+'"]')?.focus({preventScroll:true});return d;
 }
 function lockDraft(c,panel,cancel){c.dirty=true;for(const e of c.d.querySelectorAll('button,select,input'))if(!panel.contains(e)&&!e.classList.contains('ds04-close'))e.disabled=true;const close=c.d.querySelector('.ds04-close');const ask=()=>{if(mLocked(c))return;let confirm=panel.querySelector('.m-discard');if(confirm)return;confirm=node('div',null,'m-discard m-editor');confirm.append(node('p',mt(44),'m-note'));const a=node('div',null,'m-actions');a.append(mbutton(mt(45),()=>confirm.remove()),mbutton(mt(46),()=>{c.dirty=false;c.d.close()},true));confirm.append(a);panel.append(confirm);};c.discard=ask;close.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();ask();},true);}
@@ -3758,24 +3758,20 @@ details[open]>[data-control="C05"]:where(summary)::after,[aria-expanded=true] [d
 #app .day-upcoming .upcoming-time{font:inherit;color:inherit;white-space:nowrap}
 @media(max-width:340px){#app .schedule-content[data-view=day]{--day-inset:12px}#app .day-upcoming .day-upcoming-item{grid-template-columns:minmax(0,1fr) minmax(0,max-content)}#app .day-upcoming .upcoming-date{white-space:normal;overflow-wrap:anywhere}}
 #app .day-core{--dg-lesson-day-edge-inset:0px;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:var(--day-row-gap);row-gap:var(--day-core-gap);min-width:0;background:var(--p07-surface);border-radius:16px;padding:var(--day-inset);align-items:center}
-#app .day-core:has(>.uxr1-weather){grid-template-columns:minmax(0,1fr) max-content;align-items:baseline}
+#app .day-core:has(>.uxr1-weather){grid-template-columns:minmax(0,1fr) max-content;align-items:center}
 #app .day-core>.day-toolbar{grid-column:1/-1;grid-row:1;min-width:0;margin:0;padding:0}
-#app .day-core>.day-toolbar:has(+.prep07-weather-head):not(:has(+.prep07-weather-head .day-weather-caption)){grid-column:1}
-#app .day-core>.prep07-weather-head{grid-column:1/-1;grid-row:auto;justify-self:stretch;min-width:0;max-width:none}
-#app .day-core>.prep07-weather-head:not(:has(.day-weather-caption)){grid-column:2;justify-self:end}
+#app .day-core>.day-toolbar:has(+.prep07-weather-head){grid-column:1}
+#app .day-core>.prep07-weather-head{grid-column:2;grid-row:auto;justify-self:end;align-self:center;min-width:0;max-width:none}
 #app .day-core>.lesson-list,#app .day-core>.non-school{grid-column:1/-1;min-width:0;margin:0}
 #app .day-core>.prep07-weather-end:not(.prep07-weather-head){grid-column:1/-1;min-width:0;margin:0}
 #app .day-core .uxr1-weather{display:block;background:transparent;border:0;padding:0;margin:0;min-height:0}
-#app .day-core .uxr1-weather-point{display:grid;grid-template-columns:minmax(0,1fr) 1.25rem 4ch;align-items:baseline;column-gap:.25rem;max-width:100%;padding:0;margin:0;white-space:normal;font-size:1rem;line-height:1.4;font-variant-numeric:tabular-nums}
-#app .day-core .day-weather-caption{grid-column:1;min-width:0;margin:0;align-self:baseline;line-height:1.4}
-#app .day-core .uxr1-weather-icon{grid-column:2;display:grid;place-items:center;align-self:start;width:1.25rem;height:1.25rem;line-height:1;color:var(--p07-muted);margin-block-start:.075rem}
+#app .day-core .uxr1-weather-point{display:grid;grid-template-columns:1.25rem 4ch;justify-content:end;align-items:center;column-gap:.25rem;max-width:100%;padding:0;margin:0;white-space:nowrap;font-size:1rem;line-height:1.4;font-variant-numeric:tabular-nums}
+#app .day-core .uxr1-weather-icon{grid-column:1;display:grid;place-items:center;align-self:center;width:1.25rem;height:1.25rem;line-height:1;color:var(--p07-muted);margin:0}
 #app .day-core .uxr1-weather-icon svg{display:block;width:100%;height:100%}
-#app .day-core .uxr1-weather-temp{grid-column:3;justify-self:stretch;text-align:end;white-space:nowrap;line-height:1.4}
-#app .day-core .uxr1-weather-point:not(:has(.day-weather-caption)){grid-template-columns:1.25rem 4ch;justify-content:end}
-#app .day-core .uxr1-weather-point:not(:has(.day-weather-caption)) .uxr1-weather-icon{grid-column:1}
-#app .day-core .uxr1-weather-point:not(:has(.day-weather-caption)) .uxr1-weather-temp{grid-column:2}
-#app .day-core .operational-value{font-size:1.5rem;font-weight:600}
-#app .day-core .operational-context{font-size:.875rem;color:var(--p07-muted);margin-inline-start:0}
+#app .day-core .uxr1-weather-temp{grid-column:2;justify-self:stretch;text-align:end;white-space:nowrap;line-height:1.4}
+#app .day-core .operational-answer{display:flex;flex-direction:column;align-items:flex-start;gap:0;min-width:0}
+#app .day-core .operational-value{font-size:1.5rem;line-height:1.25;font-weight:600}
+#app .day-core .operational-context{font-size:1rem;line-height:1.4;font-weight:400;color:var(--p07-muted);margin:0}
 #app .day-core .day-lesson:not([data-temporal-surface=lesson]):not(.is-cancelled){background:transparent}
 #app .day-core .day-lesson .slot-number{border-radius:7px;width:max(28px,1.75rem);min-width:max(28px,1.75rem);min-height:max(28px,1.75rem);height:max(28px,1.75rem);align-self:start}
 #app .day-core>.lesson-list{--dg-lesson-day-gap:var(--day-row-gap);gap:var(--dg-lesson-day-gap);grid-auto-rows:auto;align-content:start}
@@ -3831,9 +3827,9 @@ details[open]>[data-control="C05"]:where(summary)::after,[aria-expanded=true] [d
 @media(max-width:350px){#app .day-core:not(:has(>.uxr1-weather)){grid-template-columns:minmax(0,1fr)}}
 /* Reflow based on the effective text scale, not device model. */
 #app .day-core:has(>.uxr1-weather){container-type:inline-size}
-@container (max-width:18rem){#app .day-core>.day-toolbar:has(+.prep07-weather-head):not(:has(+.prep07-weather-head .day-weather-caption)),#app .day-core>.prep07-weather-head:not(:has(.day-weather-caption)){grid-column:1/-1}}
+@container (max-width:18rem){#app .day-core>.day-toolbar:has(+.prep07-weather-head),#app .day-core>.prep07-weather-head{grid-column:1/-1}}
 
-@media(max-width:23em){#app .day-core>.day-toolbar:has(+.prep07-weather-head):not(:has(+.prep07-weather-head .day-weather-caption)),#app .day-core>.prep07-weather-head:not(:has(.day-weather-caption)){grid-column:1/-1}}
+@media(max-width:23em){#app .day-core>.day-toolbar:has(+.prep07-weather-head),#app .day-core>.prep07-weather-head{grid-column:1/-1}}
 
 @media(forced-colors:active){#app .prep-dot{background:Canvas;border:1px solid CanvasText}#app .prep-control[aria-pressed=true] .prep-dot{border:2px solid CanvasText}#app .prep-control[aria-pressed=true] .prep-dot::after{background:Highlight!important;forced-color-adjust:none}#app .prep-check{border:1px solid ButtonText;color:ButtonText}#app .prep-done{outline:1px solid CanvasText}}
 #app .prep-row[data-subject=en]{--prep-fill:#DCE8F7;--prep-ink:#35485E}
@@ -6150,7 +6146,7 @@ globalThis.Editor = (() => {
       const line=node('span','operational-answer');
       const context=node('span','operational-context',parts.context);
       if(message.kind==='next_lesson')context.textContent=infoWords('next');
-      line.append(node('span','operational-value',parts.value),document.createTextNode(' '),context);
+      line.append(node('span','operational-value',parts.value),context);
       out.append(line);
     }else if(parts.text)out.append(node('span',message.kind.startsWith('uncertain_')?'caution':message.amount!=null||message.kind==='leave'?'emphasis':'',parts.text));
     for(const item of out.children)item.dataset.infoRole='primary';
@@ -6457,11 +6453,9 @@ globalThis.Editor = (() => {
       if(!toolbar||!p){old?.remove();continue;}
       const signature=JSON.stringify([Locale.current,selected,snap?.provider,p,info.message.kind,info.message.target]);
       if(old?.dataset.signature===signature&&!old.querySelector('[aria-hidden=true] .uxr1-weather-point,.uxr1-weather-point[aria-hidden]'))continue;
-      const head=side==='start'||side==='end'&&info.message.kind==='lesson_end'&&info.message.target===p.time;
+      const head=side==='start';
       const b=node('div','uxr1-weather prep07-weather-'+side+(head?' prep07-weather-head':''));b.dataset.side=side;b.dataset.signature=signature;b.dataset.date=selected;b.dataset.lang=Locale.current;b.setAttribute('role','group');b.setAttribute('aria-label',words.forecast);
       const item=node('div','uxr1-weather-point'),pic=node('span','uxr1-weather-icon'),t=Math.round(p.temperatureC),temp=(t>0?'+':t<0?'−':'')+Math.abs(t)+'°';item.dataset.boundary=p.side;item.dataset.point=JSON.stringify(p);item.dataset.provider=snap.provider;item.setAttribute('role','img');item.setAttribute('aria-label',`${words[p.side]}, ${p.time}, ${words[p.condition]}, ${temp}C`);pic.innerHTML=weatherIcons[weatherIcon(p)];
-      if(side==='end'&&!(info.message.kind==='lesson_end'&&info.message.target===p.time))item.append(node('span','day-weather-caption',words[side]));
-      else if(side==='start'&&!(['departure','departure_at','leave'].includes(info.message.kind)&&info.message.target===p.time))item.append(node('span','day-weather-caption',words[side]+' · '+p.time));
       item.append(pic,node('span','uxr1-weather-temp',temp));b.append(item);
       old?.remove();if(head)toolbar.after(b);else core.append(b);
     }
