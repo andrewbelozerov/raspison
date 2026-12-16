@@ -6,7 +6,7 @@
 <meta name="theme-color" content="">
 <meta name="color-scheme" content="light dark">
 <title data-i18n="app.title">Расписон</title>
-<meta name="schedule-release" content="SCHOOL-UI-05-R5.28">
+<meta name="schedule-release" content="SCHOOL-UI-05-R5.30">
 <meta property="og:type" content="website"><meta property="og:title" content="Расписон — школьное расписание"><meta property="og:description" content="6 класс · 2026/27. Расписание на день и неделю, время выхода, подготовка к урокам и учебная статистика.">
 <style id="design-foundation">
 /* GENERATED DESIGN FOUNDATION: edit canonical.json, then build.py. */
@@ -1304,7 +1304,7 @@ const Design=Object.freeze({
 :root[data-ux-context=C] #app .uxr1-weather-point{white-space:normal;flex-wrap:wrap;max-width:100%;}
 #app .day-weather-caption{font-size:.875rem;color:var(--r2-muted);overflow-wrap:anywhere;}
 </style>
-<meta name="ds04-release" content="SCHOOL-UI-05-R5.28"><meta name="robots" content="noindex,nofollow"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icons/apple-touch-icon-db3c7a6275e9.png"><link rel="icon" href="./icons/favicon-32-f44a7926e69d.png"><style id="ds04-delivery">/* Delivery controls only; existing Carbon semantic tokens. */
+<meta name="ds04-release" content="SCHOOL-UI-05-R5.30"><meta name="robots" content="noindex,nofollow"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icons/apple-touch-icon-db3c7a6275e9.png"><link rel="icon" href="./icons/favicon-32-f44a7926e69d.png"><style id="ds04-delivery">/* Delivery controls only; existing Carbon semantic tokens. */
 
 @media(max-height:480px){:root{--dg-rhythm-section:var(--dg-rhythm-item);--dg-rhythm-module:var(--dg-rhythm-item);}}
 
@@ -2938,7 +2938,7 @@ function showMenu(forceFallback=false,focusKey=null,feedback=''){
  function go(target){if(!mIsOwner(c)||mLocked(c)||c.dirty)return;c.d.close();app.menuRoute(target);}
  r.append(mlink(mt(14),'calendar',()=>go('calendar'),'calendar'));if(pref.adultMode){r.append(mlink(mt(15),'chart',()=>go('year'),'year'));}else{r.append(mlink(mt(12),'calendar',()=>go('year'),'year'));}if(app.hasSubjects())r.append(mlink(mt(13),'chart',()=>go('subjects'),'subjects'));
  if(secure){z.append(mlink(mt(16)==='Поделиться'?'Поделиться приложением':mt(16),'share',()=>showShare(false,()=>showMenu(false,'share')),'share','child'));if(routeNow()!=='standalone'){const i=mlink(routeNow()==='manual'?t('howInstall'):mt(48),'download',()=>install(false,()=>showMenu(false,'install')),'install',routeNow()==='manual'?'child':'command');i.dataset.menuInstall='';z.append(i);}}
- if(!z.children.length)z.remove();const foot=node('footer',null,'m-footer');foot.className='family-sign';foot.innerHTML='<span>R5.28</span><span>Matthew <b>EDU</b></span>';p.append(status,foot);
+ if(!z.children.length)z.remove();const foot=node('footer',null,'m-footer');foot.className='family-sign';foot.innerHTML='<span>R5.30</span><span>Matthew <b>EDU</b></span>';p.append(status,foot);
  const d=menuDialog('Расписон',p,'root');if(!d)return;c=mContext(d,p,status);language.bindRegister();if(focusKey)d.querySelector('[data-field="'+focusKey+'"],[data-menu-key="'+focusKey+'"]')?.focus({preventScroll:true});return d;
 }
 function lockDraft(c,panel,cancel){c.dirty=true;for(const e of c.d.querySelectorAll('button,select,input'))if(!panel.contains(e)&&!e.classList.contains('ds04-close'))e.disabled=true;const close=c.d.querySelector('.ds04-close');const ask=()=>{if(mLocked(c))return;let confirm=panel.querySelector('.m-discard');if(confirm)return;confirm=node('div',null,'m-discard m-editor');confirm.append(node('p',mt(44),'m-note'));const a=node('div',null,'m-actions');a.append(mbutton(mt(45),()=>confirm.remove()),mbutton(mt(46),()=>{c.dirty=false;c.d.close()},true));confirm.append(a);panel.append(confirm);};c.discard=ask;close.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();ask();},true);}
@@ -3773,7 +3773,7 @@ details[open]>[data-control="C05"]:where(summary)::after,[aria-expanded=true] [d
 #app .day-core .day-lesson:not([data-temporal-surface=lesson]):not(.is-current):not(.is-cancelled) .bell{font-size:var(--day-type-III-small);line-height:1.375;font-weight:400;color:var(--p07-muted);letter-spacing:0}
 #app .day-core .day-lesson:is([data-temporal-surface=lesson],.is-current) .bell{font-size:var(--day-type-III);line-height:1.375;font-weight:500;letter-spacing:0}
 #app .schedule-content[data-view=day]>.day-nav [data-day] .abbr{font-size:var(--day-type-III-small);font-weight:400}
-#app .schedule-content[data-view=day]>.day-nav [data-day] .date-number{font-size:var(--day-type-II);font-weight:400}
+#app .schedule-content[data-view=day]>.day-nav [data-day] .date-number{font-size:var(--day-type-III);font-weight:400}
 #app .day-core .day-lesson:not([data-temporal-surface=lesson]):not(.is-cancelled){background:transparent}
 #app .day-core .day-lesson .slot-number{border-radius:7px;width:max(28px,1.75rem);min-width:max(28px,1.75rem);min-height:max(28px,1.75rem);height:max(28px,1.75rem);align-self:start}
 #app .day-core>.lesson-list{--dg-lesson-day-gap:var(--day-row-gap);gap:var(--dg-lesson-day-gap);grid-auto-rows:auto;align-content:start}
@@ -5378,7 +5378,7 @@ globalThis.Editor = (() => {
       else{const title=controlRole(btn(periodLabel+' ',()=>openYear(),'macro-title',label),'C13');title.title=label;title.insertAdjacentHTML('beforeend',MACRO_ICONS['chevron--down']);header.append(title);}
       if(inPeriod(today))header.append(controlRole(btn(Locale.t('app.today'),()=>selectDay(today),'macro-today'),'C04',null,'nav'));
     }
-    function cell(d,mini=false){const s=summary(d);let b;if(mini){b=el('span','macro-mini');b.dataset.day=d;b.dataset.kind=s.mark;b.dataset.today=String(d===today);b.dataset.selected=String(d===date);applyDateVisual(b,s.visual);b.append(el('span','macro-mini-num',String(+d.slice(8))));return b;}
+    function cell(d,mini=false){const s=summary(d);let b;if(mini){b=el('span','macro-mini');b.dataset.day=d;b.dataset.kind=s.mark;b.dataset.today=String(d===today);b.dataset.selected=String(d===date);applyDateVisual(b,s.visual);const chip=el('span','macro-mini-num');chip.append(el('span','date-glyph',String(+d.slice(8))));b.append(chip);return b;}
       b=safe(app.monthCell(d,d.slice(0,7)+'-01',s));b.className='macro-day';b.dataset.kind=s.mark;b.removeAttribute('data-adjacent');b.tabIndex=-1;
       if(boundaries.has(d))b.setAttribute('aria-label',b.getAttribute('aria-label')+' · '+boundaries.get(d));
       b.addEventListener('click',()=>selectDay(d));return b;
@@ -5410,7 +5410,7 @@ globalThis.Editor = (() => {
         if(firstLabels.some(n=>need(n)>w))for(const n of labels)n.textContent=n.dataset.narrow;
         const nums=[...months[0].querySelectorAll('.date-number')],width=Math.max(24,...nums.map(n=>Math.max(need(n),n.getBoundingClientRect().width)),...firstLabels.map(need));
         if(w+.01<width)for(const m of months)m.classList.add('macro-list');}
-      else{const g=pane.querySelector('.macro-year-grid');if(!g)return;g.classList.remove('macro-single','macro-double');const nums=[...g.querySelectorAll('.macro-year-month:first-child .macro-mini-num')];if(nums.length){const need=Math.max(...nums.map(n=>{const r=document.createRange();r.selectNodeContents(n);return r.getBoundingClientRect().width+.5;}));const w=()=>g.querySelector('.macro-mini-grid').clientWidth/7;if(w()<need){g.classList.add('macro-double');if(w()<need){g.classList.remove('macro-double');g.classList.add('macro-single');}}}}
+      else{const g=pane.querySelector('.macro-year-grid');if(!g)return;g.classList.remove('macro-single','macro-double');const nums=[...g.querySelectorAll('.macro-year-month:first-child .macro-mini-num')];if(nums.length){const need=Math.max(...nums.map(n=>{const r=document.createRange();r.selectNodeContents(n);return Math.max(r.getBoundingClientRect().width,n.getBoundingClientRect().width)+.5;}));const w=()=>g.querySelector('.macro-mini-grid').clientWidth/7;if(w()<need){g.classList.add('macro-double');if(w()<need){g.classList.remove('macro-double');g.classList.add('macro-single');}}}}
     }
     function appendMonths(a,b,prepend=false){const f=document.createDocumentFragment();for(let i=a;i<=b;i++){const m=block(cursorOf(i));if(m)f.append(m);}if(prepend)pane.prepend(f);else pane.append(f);}
     function updateHeader(){if(!yearView)p.cursor=currentMonth();}
@@ -6175,7 +6175,7 @@ globalThis.Editor = (() => {
     b.dataset.day=date;b.setAttribute('aria-pressed',String(date===selected));
     if(date===clock.today) b.setAttribute('aria-current','date');
     const number=node(weekly?'small':'span','day-num');
-    number.append(node('span','date-number',String(Number(date.slice(8)))));
+    const chip=node('span','date-number');chip.append(node('span','date-glyph',String(Number(date.slice(8)))));number.append(chip);
     if(weekly)b.classList.add('week-heading-button');
     b.append(node('span','abbr',cap(formatted('abbr',date))),number);
     applyDateVisual(b,dateVisual(date));
@@ -8352,34 +8352,41 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 -->
 </body>
 </html>
-<style>body .shell-head .view-pair{display:flex!important;background:#ededed!important;padding:2px!important;gap:2px!important;border-radius:999px!important;align-items:stretch}body .shell-head .view-pair button{min-width:0!important;min-height:36px!important;padding:0 4px!important;flex:1!important;font-size:.875rem!important;font-weight:600!important;color:#5d5d5d!important;border-radius:999px!important;background:transparent!important;box-shadow:none!important}body .shell-head .view-pair button[aria-pressed=true]{background:#fff!important;color:#0d0d0d!important;box-shadow:0 1px 4px -1px #0003!important}:root[data-theme=dark] body .shell-head .view-pair{background:#0d0d0d!important}:root[data-theme=dark] body .shell-head .view-pair button{color:#bcbcbc!important}:root[data-theme=dark] body .shell-head .view-pair button[aria-pressed=true]{background:#303030!important;color:#f5f5f5!important}</style><script>document.addEventListener('keydown',e=>{let b=e.target.closest('.mk-choice:not(.mk-list) button,.view-pair button');if(!b||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;let a=[...b.parentElement.querySelectorAll('button')],i=e.key==='Home'?0:e.key==='End'?a.length-1:a.indexOf(b)+(e.key==='ArrowLeft'?-1:1);e.preventDefault();if(!a[i])return;let cls=b.closest('.view-pair')?'.view-pair':'.mk-choice:not(.mk-list)',index=[...document.querySelectorAll(cls)].indexOf(b.parentElement);a[i].click();requestAnimationFrame(()=>document.querySelectorAll(cls)[index]?.querySelectorAll('button')[i]?.focus({preventScroll:true}))})</script><style>body .shell-head .view-pair button{width:38px!important;height:36px!important;display:grid;place-items:center}.view-pair svg{width:20px;height:20px}</style><style id="calendar-state-shared">/* CALENDAR-STATE: shared selected/current styling for Day, Week, Month, Year and list fallback.
-   Semantic event and vacation fills remain intact; normal state uses the approved Day neutral. */
-:root{--calendar-selected:color-mix(in srgb,var(--p07-surface) 86%,var(--r2-fg));--calendar-today:color-mix(in srgb,var(--p07-surface) 94%,var(--r2-fg))}
-:is(#app .day-nav [data-day],#app .week-grid [data-day],.schedule-dialog[data-st=month] .macro-day,.schedule-dialog[data-st=month] .macro-mini){--calendar-state-base:var(--p07-surface);--calendar-state-ink:var(--r2-date-ink,var(--r2-fg));--calendar-selected-fill:var(--calendar-selected);--calendar-today-fill:var(--calendar-today)}
-:is(#app .day-nav [data-day],#app .week-grid [data-day],.schedule-dialog[data-st=month] .macro-day,.schedule-dialog[data-st=month] .macro-mini):is([data-r2-kind=event],[data-r2-kind=extra]){--calendar-selected-fill:color-mix(in srgb,var(--r2-date-bg) 82%,var(--r2-fg));--calendar-today-fill:color-mix(in srgb,var(--r2-date-bg) 94%,var(--r2-fg))}
-:is(#app .day-nav [data-day],#app .week-grid [data-day],.schedule-dialog[data-st=month] .macro-day,.schedule-dialog[data-st=month] .macro-mini)[data-r2-kind=rest]{--calendar-selected-fill:color-mix(in srgb,var(--r2-rest) 75%,#000);--calendar-today-fill:color-mix(in srgb,var(--r2-rest) 90%,#000);--calendar-state-ink:var(--r2-onRest)}
-#app :is(.day-nav,.week-grid) [data-day][aria-current=date] .date-number,
-.schedule-dialog[data-st=month] .macro-day[aria-current=date] .date-number,
-.schedule-dialog[data-st=month] .macro-mini[data-today=true] .macro-mini-num,
-.schedule-dialog[data-st=month] .macro-month.macro-list .macro-day[aria-current=date] .abbr{background:var(--calendar-today-fill);color:var(--calendar-state-ink);outline:none;font-weight:400;border-radius:var(--r2-pill)}
-#app :is(.day-nav,.week-grid) [data-day][aria-pressed=true] .date-number,
-.schedule-dialog[data-st=month] .macro-day[aria-pressed=true] .date-number,
-.schedule-dialog[data-st=month] .macro-mini[data-selected=true] .macro-mini-num,
-.schedule-dialog[data-st=month] .macro-month.macro-list .macro-day[aria-pressed=true] .abbr{background:var(--calendar-selected-fill);color:var(--calendar-state-ink);outline:none;font-weight:400;border-radius:var(--r2-pill)}
-/* Explicit combined-state specificity beats historical calendar adapters. */
-.schedule-dialog[data-st=month] .macro-day[aria-current=date][aria-pressed=true] .date-number,
-.schedule-dialog[data-st=month] .macro-mini[data-today=true][data-selected=true] .macro-mini-num,
-.schedule-dialog[data-st=month] .macro-month.macro-list .macro-day[aria-current=date][aria-pressed=true] .abbr{background:var(--calendar-selected-fill);color:var(--calendar-state-ink);outline:none;font-weight:400}
+<style>body .shell-head .view-pair{display:flex!important;background:#ededed!important;padding:2px!important;gap:2px!important;border-radius:999px!important;align-items:stretch}body .shell-head .view-pair button{min-width:0!important;min-height:36px!important;padding:0 4px!important;flex:1!important;font-size:.875rem!important;font-weight:600!important;color:#5d5d5d!important;border-radius:999px!important;background:transparent!important;box-shadow:none!important}body .shell-head .view-pair button[aria-pressed=true]{background:#fff!important;color:#0d0d0d!important;box-shadow:0 1px 4px -1px #0003!important}:root[data-theme=dark] body .shell-head .view-pair{background:#0d0d0d!important}:root[data-theme=dark] body .shell-head .view-pair button{color:#bcbcbc!important}:root[data-theme=dark] body .shell-head .view-pair button[aria-pressed=true]{background:#303030!important;color:#f5f5f5!important}</style><script>document.addEventListener('keydown',e=>{let b=e.target.closest('.mk-choice:not(.mk-list) button,.view-pair button');if(!b||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;let a=[...b.parentElement.querySelectorAll('button')],i=e.key==='Home'?0:e.key==='End'?a.length-1:a.indexOf(b)+(e.key==='ArrowLeft'?-1:1);e.preventDefault();if(!a[i])return;let cls=b.closest('.view-pair')?'.view-pair':'.mk-choice:not(.mk-list)',index=[...document.querySelectorAll(cls)].indexOf(b.parentElement);a[i].click();requestAnimationFrame(()=>document.querySelectorAll(cls)[index]?.querySelectorAll('button')[i]?.focus({preventScroll:true}))})</script><style>body .shell-head .view-pair button{width:38px!important;height:36px!important;display:grid;place-items:center}.view-pair svg{width:20px;height:20px}</style><style id="calendar-state-shared">
+/* CALENDAR component contract: one geometry/state layer across Day, Week, Month, Year.
+   A date glyph inherits the central UI typeface; no date-specific offsets.
+   Numeric markers use a 2:1 diameter-to-type ratio (32/16 and 24/12).
+   Existing event fills, vacation bands, public-holiday ink and note marks survive. */
+:is(#app,.schedule-dialog[data-st=month]) :is(.day-nav [data-day],.week-grid [data-day],.macro-day,.macro-mini)[data-r2-kind] :is(.date-number,.macro-mini-num){
+  display:grid;place-items:center;box-sizing:border-box;
+  font-family:var(--dg-type-ui-family);font-size:1rem;line-height:1.25;font-weight:400;
+  inline-size:2em;block-size:2em;min-inline-size:2em;min-block-size:2em;max-inline-size:2em;max-block-size:2em;
+  padding:0;border-radius:50%;font-variant-numeric:tabular-nums lining-nums;letter-spacing:normal;white-space:nowrap;outline:none;text-align:center;
+}
+:is(#app,.schedule-dialog[data-st=month]) :is(.day-nav [data-day],.week-grid [data-day],.macro-day,.macro-mini)[data-r2-kind] .date-glyph{display:block;font:inherit;font-variant-numeric:inherit;line-height:1;letter-spacing:normal;white-space:nowrap}
+@supports (text-box-trim:trim-both) and (text-box-edge:cap alphabetic){
+  :is(#app,.schedule-dialog[data-st=month]) :is(.day-nav [data-day],.week-grid [data-day],.macro-day,.macro-mini)[data-r2-kind] .date-glyph{text-box-trim:trim-both;text-box-edge:cap alphabetic}
+}
+:is(#app,.schedule-dialog[data-st=month]) :is(.day-nav [data-day],.week-grid [data-day],.macro-day,.macro-mini)[data-r2-kind]:where(.macro-mini) .macro-mini-num{font-size:.75rem}
+#app .schedule-content[data-view=day]>.day-nav:not([data-calendar-layout=list]) button[data-day]{gap:.375rem}
+#app :is(.day-nav,.week-grid) [data-day][data-r2-kind] .day-num{min-block-size:2rem}
+:is(#app,.schedule-dialog[data-st=month]) :is(.day-nav [data-day],.week-grid [data-day],.macro-day,.macro-mini)[data-r2-kind]:where(:not([data-r2-holiday],[data-r2-kind=rest],[data-r2-kind=event],[data-r2-kind=extra])) :is(.date-number,.macro-mini-num){background:transparent;color:var(--dg-color-secondary)}
+:is(#app,.schedule-dialog[data-st=month]) :is(.day-nav [data-day],.week-grid [data-day],.macro-day,.macro-mini)[data-r2-kind]:is([aria-current=date],[data-today=true]) :is(.date-number,.macro-mini-num){font-weight:600;outline:none}
+:is(#app,.schedule-dialog[data-st=month]) :is(.day-nav [data-day],.week-grid [data-day],.macro-day,.macro-mini)[data-r2-kind]:is([aria-current=date],[data-today=true]):where(:not([data-r2-holiday],[data-r2-kind=rest],[data-r2-kind=event],[data-r2-kind=extra])) :is(.date-number,.macro-mini-num){background:transparent;color:var(--dg-color-text)}
+:is(#app,.schedule-dialog[data-st=month]) :is(.day-nav [data-day],.week-grid [data-day],.macro-day,.macro-mini)[data-r2-kind]:is([aria-pressed=true],[data-selected=true]) :is(.date-number,.macro-mini-num),:is(#app,.schedule-dialog[data-st=month]) :is(.day-nav [data-day],.week-grid [data-day],.macro-day,.macro-mini)[data-r2-kind]:is([aria-current=date],[data-today=true]):is([aria-pressed=true],[data-selected=true]) :is(.date-number,.macro-mini-num){background:var(--r2-primary);color:var(--r2-onPrimary);font-weight:500;outline:none}
+/* When the selected day is an event or extra day, retain its semantic
+   fill as a small marker below the numeric surface, not a second selection. */
+:is(#app,.schedule-dialog[data-st=month]) :is(.day-nav [data-day],.week-grid [data-day],.macro-day,.macro-mini)[data-r2-kind]:is([data-r2-kind=event],[data-r2-kind=extra]):is([aria-pressed=true],[data-selected=true]) :is(.date-number,.macro-mini-num){position:relative}
+:is(#app,.schedule-dialog[data-st=month]) :is(.day-nav [data-day],.week-grid [data-day],.macro-day,.macro-mini)[data-r2-kind]:is([data-r2-kind=event],[data-r2-kind=extra]):is([aria-pressed=true],[data-selected=true]) :is(.date-number,.macro-mini-num)::after{content:"";position:absolute;inline-size:.25em;block-size:.25em;border-radius:50%;background:var(--r2-date-bg);inset-block-end:-.32em;inset-inline-start:calc(50% - .125em);pointer-events:none}
+/* At high text zoom, the existing list fallback presents the full
+   localized date rather than forcing a long label into a circle. */
+.schedule-dialog[data-st=month] .macro-month.macro-list .macro-day[aria-current=date] .abbr{font-weight:600;outline:none}
+.schedule-dialog[data-st=month] .macro-month.macro-list .macro-day[aria-current=date]:where(:not([data-r2-holiday],[data-r2-kind=rest],[data-r2-kind=event],[data-r2-kind=extra])) .abbr{background:transparent;color:var(--dg-color-text)}
+.schedule-dialog[data-st=month] .macro-month.macro-list .macro-day[aria-pressed=true] .abbr,.schedule-dialog[data-st=month] .macro-month.macro-list .macro-day[aria-current=date][aria-pressed=true] .abbr{background:var(--r2-primary);color:var(--r2-onPrimary);font-weight:500;outline:none;border-radius:var(--r2-pill);padding-inline:.5em}
 @media(forced-colors:active){
-#app :is(.day-nav,.week-grid) [data-day][aria-current=date] .date-number,
-.schedule-dialog[data-st=month] .macro-day[aria-current=date] .date-number,
-.schedule-dialog[data-st=month] .macro-mini[data-today=true] .macro-mini-num,
-.schedule-dialog[data-st=month] .macro-month.macro-list .macro-day[aria-current=date] .abbr{outline:1px solid CanvasText;outline-offset:-1px}
-#app :is(.day-nav,.week-grid) [data-day][aria-pressed=true] .date-number,
-.schedule-dialog[data-st=month] .macro-day[aria-pressed=true] .date-number,
-.schedule-dialog[data-st=month] .macro-mini[data-selected=true] .macro-mini-num,
-.schedule-dialog[data-st=month] .macro-month.macro-list .macro-day[aria-pressed=true] .abbr,
-.schedule-dialog[data-st=month] .macro-day[aria-current=date][aria-pressed=true] .date-number,
-.schedule-dialog[data-st=month] .macro-mini[data-today=true][data-selected=true] .macro-mini-num,
-.schedule-dialog[data-st=month] .macro-month.macro-list .macro-day[aria-current=date][aria-pressed=true] .abbr{outline:2px solid Highlight;outline-offset:-2px;background:Highlight;color:HighlightText}
-}</style>
+ :is(#app,.schedule-dialog[data-st=month]) :is(.day-nav [data-day],.week-grid [data-day],.macro-day,.macro-mini)[data-r2-kind]:is([aria-current=date],[data-today=true]) :is(.date-number,.macro-mini-num){outline:1px solid CanvasText;outline-offset:-1px}
+ :is(#app,.schedule-dialog[data-st=month]) :is(.day-nav [data-day],.week-grid [data-day],.macro-day,.macro-mini)[data-r2-kind]:is([aria-pressed=true],[data-selected=true]) :is(.date-number,.macro-mini-num),:is(#app,.schedule-dialog[data-st=month]) :is(.day-nav [data-day],.week-grid [data-day],.macro-day,.macro-mini)[data-r2-kind]:is([aria-current=date],[data-today=true]):is([aria-pressed=true],[data-selected=true]) :is(.date-number,.macro-mini-num){outline:2px solid Highlight;outline-offset:-2px;background:Highlight;color:HighlightText}
+ .schedule-dialog[data-st=month] .macro-month.macro-list .macro-day[aria-current=date] .abbr{outline:1px solid CanvasText}
+ .schedule-dialog[data-st=month] .macro-month.macro-list .macro-day[aria-pressed=true] .abbr{background:Highlight;color:HighlightText}
+}
+</style>
