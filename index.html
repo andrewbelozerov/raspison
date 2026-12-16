@@ -6,7 +6,7 @@
 <meta name="theme-color" content="">
 <meta name="color-scheme" content="light dark">
 <title data-i18n="app.title">Расписон</title>
-<meta name="schedule-release" content="SCHOOL-UI-05-R5.29">
+<meta name="schedule-release" content="SCHOOL-UI-05-R5.29.1">
 <meta property="og:type" content="website"><meta property="og:title" content="Расписон — школьное расписание"><meta property="og:description" content="6 класс · 2026/27. Расписание на день и неделю, время выхода, подготовка к урокам и учебная статистика.">
 <style id="design-foundation">
 /* GENERATED DESIGN FOUNDATION: edit canonical.json, then build.py. */
@@ -1304,7 +1304,7 @@ const Design=Object.freeze({
 :root[data-ux-context=C] #app .uxr1-weather-point{white-space:normal;flex-wrap:wrap;max-width:100%;}
 #app .day-weather-caption{font-size:.875rem;color:var(--r2-muted);overflow-wrap:anywhere;}
 </style>
-<meta name="ds04-release" content="SCHOOL-UI-05-R5.29"><meta name="robots" content="noindex,nofollow"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icons/apple-touch-icon-db3c7a6275e9.png"><link rel="icon" href="./icons/favicon-32-f44a7926e69d.png"><style id="ds04-delivery">/* Delivery controls only; existing Carbon semantic tokens. */
+<meta name="ds04-release" content="SCHOOL-UI-05-R5.29.1"><meta name="robots" content="noindex,nofollow"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icons/apple-touch-icon-db3c7a6275e9.png"><link rel="icon" href="./icons/favicon-32-f44a7926e69d.png"><style id="ds04-delivery">/* Delivery controls only; existing Carbon semantic tokens. */
 
 @media(max-height:480px){:root{--dg-rhythm-section:var(--dg-rhythm-item);--dg-rhythm-module:var(--dg-rhythm-item);}}
 
@@ -2938,7 +2938,7 @@ function showMenu(forceFallback=false,focusKey=null,feedback=''){
  function go(target){if(!mIsOwner(c)||mLocked(c)||c.dirty)return;c.d.close();app.menuRoute(target);}
  r.append(mlink(mt(14),'calendar',()=>go('calendar'),'calendar'));if(pref.adultMode){r.append(mlink(mt(15),'chart',()=>go('year'),'year'));}else{r.append(mlink(mt(12),'calendar',()=>go('year'),'year'));}if(app.hasSubjects())r.append(mlink(mt(13),'chart',()=>go('subjects'),'subjects'));
  if(secure){z.append(mlink(mt(16)==='Поделиться'?'Поделиться приложением':mt(16),'share',()=>showShare(false,()=>showMenu(false,'share')),'share','child'));if(routeNow()!=='standalone'){const i=mlink(routeNow()==='manual'?t('howInstall'):mt(48),'download',()=>install(false,()=>showMenu(false,'install')),'install',routeNow()==='manual'?'child':'command');i.dataset.menuInstall='';z.append(i);}}
- if(!z.children.length)z.remove();const foot=node('footer',null,'m-footer');foot.className='family-sign';foot.innerHTML='<span>R5.29</span><span>Matthew <b>EDU</b></span>';p.append(status,foot);
+ if(!z.children.length)z.remove();const foot=node('footer',null,'m-footer');foot.className='family-sign';foot.innerHTML='<span>R5.29.1</span><span>Matthew <b>EDU</b></span>';p.append(status,foot);
  const d=menuDialog('Расписон',p,'root');if(!d)return;c=mContext(d,p,status);language.bindRegister();if(focusKey)d.querySelector('[data-field="'+focusKey+'"],[data-menu-key="'+focusKey+'"]')?.focus({preventScroll:true});return d;
 }
 function lockDraft(c,panel,cancel){c.dirty=true;for(const e of c.d.querySelectorAll('button,select,input'))if(!panel.contains(e)&&!e.classList.contains('ds04-close'))e.disabled=true;const close=c.d.querySelector('.ds04-close');const ask=()=>{if(mLocked(c))return;let confirm=panel.querySelector('.m-discard');if(confirm)return;confirm=node('div',null,'m-discard m-editor');confirm.append(node('p',mt(44),'m-note'));const a=node('div',null,'m-actions');a.append(mbutton(mt(45),()=>confirm.remove()),mbutton(mt(46),()=>{c.dirty=false;c.d.close()},true));confirm.append(a);panel.append(confirm);};c.discard=ask;close.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();ask();},true);}
@@ -3773,7 +3773,7 @@ details[open]>[data-control="C05"]:where(summary)::after,[aria-expanded=true] [d
 #app .day-core .day-lesson:not([data-temporal-surface=lesson]):not(.is-current):not(.is-cancelled) .bell{font-size:var(--day-type-III-small);line-height:1.375;font-weight:400;color:var(--p07-muted);letter-spacing:0}
 #app .day-core .day-lesson:is([data-temporal-surface=lesson],.is-current) .bell{font-size:var(--day-type-III);line-height:1.375;font-weight:500;letter-spacing:0}
 #app .schedule-content[data-view=day]>.day-nav [data-day] .abbr{font-size:var(--day-type-III-small);font-weight:400}
-#app .schedule-content[data-view=day]>.day-nav [data-day] .date-number{font-size:var(--day-type-II);font-weight:400}
+#app .schedule-content[data-view=day]>.day-nav [data-day] .date-number{font-size:var(--day-type-III);font-weight:400}
 #app .day-core .day-lesson:not([data-temporal-surface=lesson]):not(.is-cancelled){background:transparent}
 #app .day-core .day-lesson .slot-number{border-radius:7px;width:max(28px,1.75rem);min-width:max(28px,1.75rem);min-height:max(28px,1.75rem);height:max(28px,1.75rem);align-self:start}
 #app .day-core>.lesson-list{--dg-lesson-day-gap:var(--day-row-gap);gap:var(--dg-lesson-day-gap);grid-auto-rows:auto;align-content:start}
@@ -8373,9 +8373,11 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 /* Day date chip: equal geometry for every date, independent of text and state.
    Existing calendar event/holiday ink and vacation bands are retained. */
+#app .schedule-content[data-view=day]>.day-nav:not([data-calendar-layout=list]) button[data-day]{gap:.375rem}
+#app .day-nav [data-day][data-r2-kind] .day-num{min-block-size:2rem}
 #app .day-nav [data-day][data-r2-kind] .date-number{
   display:grid;place-items:center;box-sizing:border-box;
-  inline-size:2.25rem;block-size:2.25rem;min-inline-size:2.25rem;min-block-size:2.25rem;max-inline-size:2.25rem;max-block-size:2.25rem;
+  inline-size:2rem;block-size:2rem;min-inline-size:2rem;min-block-size:2rem;max-inline-size:2rem;max-block-size:2rem;
   padding:0;border-radius:50%;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap;outline:none;
 }
 #app .day-nav [data-day][data-r2-kind]:where(:not([data-r2-holiday],[data-r2-kind=rest],[data-r2-kind=event],[data-r2-kind=extra])) .date-number{color:var(--dg-color-secondary)}
