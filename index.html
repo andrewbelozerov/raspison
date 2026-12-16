@@ -6,7 +6,7 @@
 <meta name="theme-color" content="">
 <meta name="color-scheme" content="light dark">
 <title data-i18n="app.title">Расписон</title>
-<meta name="schedule-release" content="SCHOOL-UI-05-R5.18">
+<meta name="schedule-release" content="SCHOOL-UI-05-R5.19">
 <meta property="og:type" content="website"><meta property="og:title" content="Расписон — школьное расписание"><meta property="og:description" content="6 класс · 2026/27. Расписание на день и неделю, время выхода, подготовка к урокам и учебная статистика.">
 <style id="design-foundation">
 /* GENERATED DESIGN FOUNDATION: edit canonical.json, then build.py. */
@@ -1310,7 +1310,7 @@ const Design=Object.freeze({
 :root[data-ux-context=C] #app .uxr1-weather-point{white-space:normal;flex-wrap:wrap;max-width:100%;}
 #app .day-weather-caption{font-size:.875rem;color:var(--r2-muted);overflow-wrap:anywhere;}
 </style>
-<meta name="ds04-release" content="SCHOOL-UI-05-R5.18"><meta name="robots" content="noindex,nofollow"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icons/apple-touch-icon-db3c7a6275e9.png"><link rel="icon" href="./icons/favicon-32-f44a7926e69d.png"><style id="ds04-delivery">/* Delivery controls only; existing Carbon semantic tokens. */
+<meta name="ds04-release" content="SCHOOL-UI-05-R5.19"><meta name="robots" content="noindex,nofollow"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icons/apple-touch-icon-db3c7a6275e9.png"><link rel="icon" href="./icons/favicon-32-f44a7926e69d.png"><style id="ds04-delivery">/* Delivery controls only; existing Carbon semantic tokens. */
 
 @media(max-height:480px){:root{--dg-rhythm-section:var(--dg-rhythm-item);--dg-rhythm-module:var(--dg-rhythm-item);}}
 
@@ -3745,11 +3745,14 @@ details[open]>[data-control="C05"]:where(summary)::after,[aria-expanded=true] [d
 :root{--p07-surface:#f3f3f3;--p07-muted:#646464;--p07-dot:#858585}
 :root[data-theme=dark]{--p07-surface:#303030;--p07-muted:#bcbcbc;--p07-dot:#808080}
 #app .schedule-content[data-view=day]>.day-core:not([hidden]){margin-block:4px 10px}
-#app .day-upcoming .day-upcoming-item{grid-template-columns:minmax(2.25rem,auto) minmax(0,1fr);align-items:start;gap:10px}
-#app .day-upcoming .upcoming-date{display:flex;flex-direction:column;align-items:center;min-width:2.25rem;max-width:4rem}
-#app .day-upcoming .upcoming-month{overflow-wrap:anywhere}
-#app .day-upcoming .upcoming-detail{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}
-#app .day-upcoming .upcoming-time{font-size:.875rem;color:var(--p07-muted)}
+/* R5.19: events share lesson typography and row rhythm. */
+#app .day-upcoming-list{gap:8px}
+#app .day-upcoming .day-upcoming-item{grid-template-columns:minmax(0,1fr) max-content;align-items:center;gap:8px;min-height:36px}
+#app .day-upcoming .upcoming-detail{min-width:0;overflow-wrap:anywhere}
+#app .day-upcoming .upcoming-name{font-size:var(--day-title);line-height:var(--day-leading);font-weight:400;color:var(--r2-fg)}
+#app .day-upcoming .upcoming-date{display:block;max-width:none;white-space:nowrap;text-align:end;letter-spacing:var(--dg-p-dimension-16px-dc5c7cc)}
+#app .day-upcoming .upcoming-time{font-size:var(--type-label);line-height:var(--dg-type-label-leading);color:var(--r2-muted);white-space:nowrap}
+@media(max-width:340px){#app .day-upcoming .day-upcoming-item{grid-template-columns:minmax(0,1fr) minmax(0,max-content)}#app .day-upcoming .upcoming-date{white-space:normal;overflow-wrap:anywhere}}
 /* DAYGRID02: weather and operational text share card axes; semantic captions never compete in a narrow column. */
 #app .day-core{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;row-gap:12px;min-width:0;background:var(--p07-surface);border-radius:16px;padding:12px;align-items:center}
 #app .day-core:has(>.uxr1-weather){grid-template-columns:minmax(0,1fr) max-content;align-items:baseline}
@@ -3784,9 +3787,10 @@ details[open]>[data-control="C05"]:where(summary)::after,[aria-expanded=true] [d
 #app .day-core .prep07-student-note{flex:0 0 100%;padding-inline-start:36px;color:var(--p07-muted);margin:0;font-size:.875rem;line-height:1.4;overflow-wrap:anywhere}
 #app .student-day-note{display:flex;align-items:flex-start;gap:8px;color:var(--r2-fg);font-size:1rem;line-height:1.4;overflow-wrap:anywhere}
 #app .student-day-note>.ui-icon{color:var(--p07-muted);flex:none}
-#app .prep-entry{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:0 4px;margin:0;text-align:start;background:none;border:0;color:var(--r2-fg);font:inherit;cursor:pointer}
-#app .prep-entry>span:not(.ui-icon){flex:1;min-width:0;font-weight:500}
-#app .prep-entry>.ui-icon:last-child{color:var(--p07-muted)}
+#app .prep-entry{display:flex;align-items:center;gap:6px;width:max-content;max-width:100%;min-height:44px;padding:0 4px;margin:0;text-align:start;background:none;border:0;color:var(--r2-muted);font:inherit;font-size:var(--type-caption);line-height:var(--dg-type-caption-leading);cursor:pointer}
+#app .prep-entry>span:not(.ui-icon){flex:0 1 auto;min-width:0;font-weight:400}
+#app .prep-entry>.ui-icon{color:inherit;inline-size:1rem;block-size:1rem}
+#app .prep-entry>.ui-icon svg{inline-size:1rem;block-size:1rem}
 #app .preparation-heading{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 #app .preparation-heading h2{color:var(--r2-fg);font-size:1.25rem;font-weight:600;line-height:1.25;margin:0;flex:1;min-width:0;overflow-wrap:anywhere}
 #app .preparation-heading .prep-exit{margin:0;background:none;border:0;min-width:48px;min-height:48px;padding:0;flex:none}
@@ -5940,7 +5944,7 @@ globalThis.Editor = (() => {
       if(trusted){const p=Model.yearStatistics(s,CALENDAR,at);
         const {first,threshold}=Model.uniformRequirement(s,CALENDAR);
         if(first)facts.push({id:'uniform',kind:'requirement',date:first.date,threshold,departure:first.departurePlan.effectiveTime,start:first.departurePlan.firstActualStart});
-        const nb=p.nextBreak;if(nb.status==='upcoming'&&nb.intervalStatus==='known'&&nb.waitStatus==='known')facts.push({id:'rest:'+nb.start,kind:'rest',date:nb.start,labelKey:nb.labelKey});
+        const nb=p.nextBreak;if(nb.status==='upcoming'&&nb.intervalStatus==='known'&&nb.waitStatus==='known')facts.push({id:'rest:'+nb.start,kind:'rest',date:nb.start,end:nb.end,labelKey:nb.labelKey});
         if(p.coverage.status==='known'){const school=p.days.filter(r=>r.lessonCount>0&&!r.uncertain),ord=school.findIndex(r=>r.date===ctx.today)+1;if(ord>0&&(ord===Math.ceil(school.length/2)||ord===100))facts.push({id:'milestone:'+ctx.today,kind:'milestone',date:ctx.today,label:ord===Math.ceil(school.length/2)?'half':'100'});}
       }
       key=s;date=ctx.today;trustedKey=trusted;return result=facts;
@@ -6018,11 +6022,12 @@ globalThis.Editor = (() => {
     if(e.date.slice(0,7)===e.end.slice(0,7))return Number(e.date.slice(8))+'–'+formatted('monthDay',e.end);
     return formatted('monthDay',e.date)+' – '+formatted('monthDay',e.end);
   }
+  function compactEventRange(e){const dm=d=>d.slice(8,10)+'.'+d.slice(5,7);if(!e.end||e.end===e.date)return dm(e.date);if(e.date.slice(0,7)===e.end.slice(0,7))return e.date.slice(8,10)+'–'+dm(e.end);return dm(e.date)+'–'+dm(e.end);}
   function upcomingSurface(info){
     if(!info.upcoming.length&&!info.insight)return null;
     const zone=node('section','day-upcoming');zone.id='day-upcoming';zone.tabIndex=-1;zone.setAttribute('aria-label',infoWords('events'));zone.dataset.route='perspective';zone.dataset.signature=JSON.stringify([Locale.current,info.upcoming,info.insight,info.today]);zone.dataset.scope=JSON.stringify([info.adult]);zone.dataset.events=JSON.stringify([...info.upcoming.map(e=>e.id),...(info.insight?[info.insight.id]:[])]);
     if(info.upcoming.length){if(info.upcoming.some(e=>e.date<=info.today&&info.today<=(e.end||e.date))){const h=node('h2','',infoWords('events'));h.id='day-upcoming-heading';h.tabIndex=-1;zone.append(h);}
-      const list=node('ul','day-upcoming-list');const append=(parent,e)=>{const item=node('li','day-upcoming-item'),t=node('time','upcoming-date');item.dataset.eventId=e.id;t.dateTime=e.date;t.setAttribute('aria-label',eventRange(e));const sameMonth=e.end&&e.end.slice(0,7)===e.date.slice(0,7);t.append(node('span','upcoming-day',sameMonth&&e.end!==e.date?Number(e.date.slice(8))+'–'+Number(e.end.slice(8)):String(+e.date.slice(8))),node('span','upcoming-month',formatted('month',e.date)));if(e.end&&e.end!==e.date&&!sameMonth)t.append(node('span','upcoming-month','– '+formatted('monthDay',e.end)));let label=e.kind==='requirement'?infoWords('uniform'):e.kind==='rest'?Locale.statsBreakLabel(e.labelKey):e.kind==='anniversary'?e.labels[Locale.current]:e.labelKey?Locale.display(e.labelKey):e.label||Locale.display('day.event');const detail=node('div','upcoming-detail');detail.append(node('span','upcoming-name',label));if(e.time)detail.append(node('span','upcoming-time',e.time));item.append(t,detail);parent.append(item);};
+      const list=node('ul','day-upcoming-list');const append=(parent,e)=>{const item=node('li','day-upcoming-item'),t=node('time','upcoming-date',compactEventRange(e));item.dataset.eventId=e.id;t.dateTime=e.date;t.setAttribute('aria-label',eventRange(e)+(e.time?' · '+e.time:''));let label=e.kind==='requirement'?infoWords('uniform'):e.kind==='rest'?Locale.statsBreakLabel(e.labelKey):e.kind==='anniversary'?e.labels[Locale.current]:e.labelKey?Locale.display(e.labelKey):e.label||Locale.display('day.event');const detail=node('div','upcoming-detail');detail.append(node('span','upcoming-name',label));if(e.time)detail.append(node('span','upcoming-time',' · '+e.time));item.append(detail,t);parent.append(item);};
       info.upcoming.slice(0,3).forEach(e=>append(list,e));zone.append(list);
       if(info.upcoming.length>3){const d=node('details','');d.append(controlRole(node('summary','',infoWords('more')+' · '+(info.upcoming.length-3)),'C05'));const rest=node('ul','day-upcoming-list');info.upcoming.slice(3).forEach(e=>append(rest,e));d.append(rest);zone.append(d);}
     }
@@ -6058,7 +6063,7 @@ globalThis.Editor = (() => {
     if(changed)restorePerspective(context);
   }
   function prepWords(key){return ({ru:{mark:'Метка',done:'Готово',pending:'Готово?',complete:'Отметить готовым',back:'Вернуть в список',empty:'Пока пусто',all:'Все предметы в списке «Готово»',personal:'Личная отметка',returnDay:'К расписанию'},uk:{mark:'Мітка',done:'Готово',pending:'Готово?',complete:'Позначити готовим',back:'Повернути до списку',empty:'Поки порожньо',all:'Усі предмети у списку «Готово»',personal:'Особиста мітка',returnDay:'До розкладу'},ka:{mark:'ნიშანი',done:'მზადაა',pending:'მზადაა?',complete:'მზადად მონიშვნა',back:'სიაში დაბრუნება',empty:'ჯერ ცარიელია',all:'ყველა საგანი მზაა',personal:'პირადი ნიშანი',returnDay:'განრიგთან დაბრუნება'}}[Locale.current]||{})[key]||key;}
-  function preparationEntry(){const b=controlRole(button(Locale.t('app.preparation'),'preparation'),'C13');b.className='preparation-action prep-entry';b.append(icon('checklist'),node('span','',Locale.t('app.preparation')),icon('next'));return b;}
+  function preparationEntry(){const b=controlRole(button(Locale.t('app.preparation'),'preparation'),'C13');b.className='preparation-action prep-entry';b.append(node('span','',Locale.t('app.preparation')),icon('next'));return b;}
   function dayToolbar(day,info){
     const bar=node('div','day-toolbar');
     if(info.preparing){
