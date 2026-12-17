@@ -4317,9 +4317,11 @@ body dialog.schedule-dialog.ds04-dialog[open]:is([data-menu04="t142-about"],[dat
 </style>
 <style id="raspison-lucide-style">/* Icon geometry only. Preserve controls, typography and layout. */
 svg[data-lucide]{fill:none!important;stroke:currentColor!important;stroke-width:2!important;stroke-linecap:round;stroke-linejoin:round}
-[data-control="C03"] svg[data-lucide],.ed-head button svg[data-lucide]{inline-size:22px;block-size:22px}
+:root{--lucide-nav-size:clamp(22px,1.25rem,40px)}
+[data-control="C03"] svg[data-lucide]{inline-size:var(--lucide-nav-size);block-size:var(--lucide-nav-size)}
+.ed-head button svg[data-lucide]{inline-size:22px;block-size:22px}
 .menu04-surface .m-icon svg[data-lucide]{inline-size:20px;block-size:20px}
-[data-control="C03"] .ui-icon:has(svg[data-lucide]){inline-size:22px;block-size:22px}
+[data-control="C03"] .ui-icon:has(svg[data-lucide]){inline-size:var(--lucide-nav-size);block-size:var(--lucide-nav-size)}
 </style>
 </head>
 <body>
