@@ -1,0 +1,54 @@
+name: RC1.3 verified release staging
+on:
+  push:
+    branches: [qa-rc13-release]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: ANDROID-UX01-WebKit-evidence
+          run-id: 50104555289
+          github-token: ${{ github.token }}
+          path: /tmp/rc13
+      - name: Stage exact approved bytes on isolated branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git checkout --detach 30165028161c32d60e1221cb638975fa67d306ed
+          python3 - <<'PY'
+          import hashlib,pathlib
+          p=pathlib.Path('/tmp/rc13/public/index.html')
+          b=p.read_bytes()
+          assert hashlib.sha256(b).hexdigest()=='9da71e3f7e66566ab79f75251669f2b0f92a28347ddc6fed06a6dc1f140a4aa1'
+          a=b'.menu04-surface .android-sdk-option{min-height:44px;'
+          assert b.count(a)==1
+          b=b.replace(a,b'.menu04-surface :is(.android-sdk-trigger,.android-sdk-option){-webkit-tap-highlight-color:transparent}\n'+a)
+          h='6fb166a65b8ce8c0fcb9abdeff371397951adcc1306a796c0386afe3d0d5ccea'
+          assert hashlib.sha256(b).hexdigest()==h
+          release='NETWORK-N01-RELEASE01-RC1.3-ANDROID-UX01'
+          pathlib.Path('index.html').write_bytes(b)
+          dst=pathlib.Path('releases')/release/'payload.html'
+          dst.parent.mkdir(parents=True,exist_ok=True)
+          dst.write_bytes(b)
+          sw=pathlib.Path('sw.js')
+          s=sw.read_bytes().replace(b'NETWORK-N01-RELEASE01-RC1.2',release.encode()).replace(b'396df622f073c10397aae471b4cc90267314d95e4bf7d40100f7b54dc4c6eca3',h.encode())
+          assert hashlib.sha256(s).hexdigest()=='7d997b10f541bd0ae9bb57df926af9ab825375320ec8e9d1f93fc5f3e3f0ab75'
+          sw.write_bytes(s)
+          assert hashlib.sha256(pathlib.Path('manifest.webmanifest').read_bytes()).hexdigest()=='1c8ff1a251cc4c1d5bfbddb8a854f2c9f0f49ff11e46d50720c66ddfa0f42d4b'
+          PY
+          git add index.html sw.js releases/NETWORK-N01-RELEASE01-RC1.3-ANDROID-UX01/payload.html
+          git diff --cached --stat
+          git config user.name 'Raspison release CI'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'RC1.3 ANDROID-UX01: exact accepted SDK Select release; preserve PWA identity'
+          git push origin HEAD:refs/heads/stage-rc13-verified
+          git rev-parse HEAD
