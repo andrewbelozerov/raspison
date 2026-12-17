@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 5fd474494035dd880ba1fbd2d97445093c2b109e
+          ref: d55591ae36a6a21bb804b0a9311cd3e90e7fa5c5
           path: after
       - name: Install Chromium
         run: |
@@ -60,6 +60,12 @@ jobs:
                       def menu():
                         page.locator('[data-action=settings]').click()
                         page.locator('[data-menu04=root]').wait_for()
+                      result['scale']=scale
+                      result['nav']=page.locator('[data-action=settings] svg').bounding_box()
+                      snap('day')
+                      page.locator('[data-action=view]').first.click()
+                      page.wait_for_timeout(100)
+                      snap('week')
                       menu()
                       result['visible_root_chevrons']=page.locator('[data-menu04=root] .m-chevron:visible').count()
                       snap('menu')
@@ -96,7 +102,7 @@ jobs:
                     print(json.dumps(result,ensure_ascii=False),flush=True)
             browser.close()
           (out/'results.json').write_text(json.dumps(results,ensure_ascii=False,indent=2))
-          good=lambda x:'error' not in x and not x['errors'] and x['visible_root_chevrons']==0 and x['statistics_close']['width']==22 and x['statistics_close']['height']==22 and min(x['statistics_target']['width'],x['statistics_target']['height'])>=44
+          good=lambda x:'error' not in x and not x['errors'] and x['visible_root_chevrons']==0 and x['statistics_close']['width']=={100:22,150:30,200:40}[x['scale']] and x['statistics_close']['height']=={100:22,150:30,200:40}[x['scale']] and x['nav']['width']=={100:22,150:30,200:40}[x['scale']] and x['nav']['height']=={100:22,150:30,200:40}[x['scale']] and min(x['statistics_target']['width'],x['statistics_target']['height'])>=44
           print('PASS',sum(good(x) for x in results),'OF',len(results))
           assert all(good(x) for x in results)
           PY
