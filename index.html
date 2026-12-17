@@ -2880,7 +2880,7 @@ function mOwner(d){const signal=d?._menuAbort?.signal,head=d?.firstElementChild;
 function mLocked(c){return c&&['writing','reconciling','unknown','failed'].includes(c.phase);}
 function mPhase(c,phase){c.phase=phase;}
 function section(p,label){const g=node('section',null,'m-section');if(label)g.append(node('div',label,'m-label'));p.append(g);return g;}
-function menuDialog(title,p,kind,back=null){const d=dialog(title,p,back);if(!d)return null;d.classList.add('menu04-surface');d.dataset.menu04=kind;if(kind==='intro'){d.querySelector('h2').append(node('span',mt(37),'m-subtitle'));d.querySelector('.ds04-close').remove();d.querySelector('h2').tabIndex=-1;d.querySelector('h2').focus({preventScroll:true});}if(kind!=='intro'&&!document.activeElement?.matches(':focus-visible')){const h=d.querySelector('h2');h.tabIndex=-1;h.focus({preventScroll:true});}watchMChoices(d);return d;}
+function menuDialog(title,p,kind,back=null){const d=dialog(title,p,back);if(!d)return null;d.classList.add('menu04-surface');d.dataset.menu04=kind;if(kind==='root'){const h=d.querySelector('.ed-head h2'),label=p.querySelector('.m-section>.m-label');h.replaceWith(label);label.tabIndex=-1;label.focus({preventScroll:true});}if(kind==='intro'){d.querySelector('h2').append(node('span',mt(37),'m-subtitle'));d.querySelector('.ds04-close').remove();d.querySelector('h2').tabIndex=-1;d.querySelector('h2').focus({preventScroll:true});}if(kind!=='intro'&&kind!=='root'&&!document.activeElement?.matches(':focus-visible')){const h=d.querySelector('h2');h.tabIndex=-1;h.focus({preventScroll:true});}watchMChoices(d);return d;}
 function durationInfo(state){const r=Model.referenceDeparture(state,CALENDAR);return {value:r.status==='valid'?String(r.bufferMinutes):'',max:r.referenceStart?Number(r.referenceStart.slice(0,2))*60+Number(r.referenceStart.slice(3)):0};}
 function timeFor(state,minutes){const {max}=durationInfo(state),v=Number(minutes);if(!/^\d+$/.test(String(minutes))||!Number.isInteger(v)||v<1||v>max)throw Error('invalid duration');const m=max-v;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
 function dOptions(info,value,initial=false){const v=[...new Set([...Array.from({length:12},(_,i)=>(i+1)*5),Number(info.value),Number(value)])].filter(x=>x>0&&x<=info.max).sort((a,b)=>a-b).map(x=>[String(x),x+' '+mt(25)]);return [...((initial||!value)?[['',mt(24)]]:[]),...v,['other',mt(23)]];}
@@ -3001,7 +3001,7 @@ function showMenu(forceFallback=false,focusKey=null,feedback=''){
  if(pref.adultMode){const school=section(p);school.append(mlink(t142Label('about'),'school',()=>{if(mIsOwner(c)&&!mLocked(c)&&!c.dirty)showT142('about');},'t142-about','child'),mlink(t142Label('contacts'),'contacts',()=>{if(mIsOwner(c)&&!mLocked(c)&&!c.dirty)showT142('contacts');},'t142-contacts','child'));p.insertBefore(school,z);}
  if(secure){z.append(mlink(mt(16)==='Поделиться'?'Поделиться приложением':mt(16),'share',()=>showShare(false,()=>showMenu(false,'share')),'share','child'));if(routeNow()!=='standalone'){const i=mlink(routeNow()==='manual'?t('howInstall'):mt(48),'download',()=>install(false,()=>showMenu(false,'install')),'install',routeNow()==='manual'?'child':'command');i.dataset.menuInstall='';z.append(i);}}
  if(!z.children.length)z.remove();const foot=node('footer',null,'m-footer');foot.className='family-sign';foot.innerHTML='<span>R5.30 · T142 RC3</span><span>Matthew <b>EDU</b></span>';p.append(status,foot);
- const d=menuDialog('Расписон',p,'root');if(!d)return;c=mContext(d,p,status);language.bindRegister();if(focusKey)d.querySelector('[data-field="'+focusKey+'"],[data-menu-key="'+focusKey+'"]')?.focus({preventScroll:true});return d;
+ const d=menuDialog(t('menu'),p,'root');if(!d)return;c=mContext(d,p,status);language.bindRegister();if(focusKey)d.querySelector('[data-field="'+focusKey+'"],[data-menu-key="'+focusKey+'"]')?.focus({preventScroll:true});return d;
 }
 function lockDraft(c,panel,cancel){c.dirty=true;for(const e of c.d.querySelectorAll('button,select,input'))if(!panel.contains(e)&&!e.classList.contains('ds04-close'))e.disabled=true;const close=c.d.querySelector('.ds04-close');const ask=()=>{if(mLocked(c))return;let confirm=panel.querySelector('.m-discard');if(confirm)return;confirm=node('div',null,'m-discard m-editor');confirm.append(node('p',mt(44),'m-note'));const a=node('div',null,'m-actions');a.append(mbutton(mt(45),()=>confirm.remove()),mbutton(mt(46),()=>{c.dirty=false;c.d.close()},true));confirm.append(a);panel.append(confirm);};c.discard=ask;close.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();ask();},true);}
 function showShare(force=false,back=null){const p=node('div',null,'ds04-panel'),status=node('p',null,'m-status');status.setAttribute('role','status');if(!address){p.append(node('p',mt(22),'m-note'));return menuDialog(mt(16),p,'share',back)}
@@ -4322,6 +4322,26 @@ svg[data-lucide]{fill:none!important;stroke:currentColor!important;stroke-width:
 .ed-head button svg[data-lucide]{inline-size:22px;block-size:22px}
 .menu04-surface .m-icon svg[data-lucide]{inline-size:20px;block-size:20px}
 [data-control="C03"] .ui-icon:has(svg[data-lucide]){inline-size:var(--lucide-nav-size);block-size:var(--lucide-nav-size)}
+</style>
+<style id="t142-rc5-menu-lab">
+/* Root menu only. A: current outline; B: soft fill; C: quiet unboxed value.
+   Default A pending owner selection; lab variants selected via document data attributes. */
+.schedule-dialog.ds04-dialog.menu04-surface[data-menu04=root] .ed-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-block-end:4px;min-height:48px}
+.schedule-dialog.ds04-dialog.menu04-surface[data-menu04=root] .ed-head .m-label{margin:0;min-width:0;overflow-wrap:anywhere}
+.schedule-dialog.ds04-dialog.menu04-surface[data-menu04=root] .ed-head .m-label:focus{outline:none}
+.schedule-dialog.ds04-dialog.menu04-surface[data-menu04=root] .ed-head .ds04-close{margin:0;flex:none}
+@media(forced-colors:none){
+:root[data-rc5-select=B] .schedule-dialog.ds04-dialog.menu04-surface[data-menu04=root] .m-choice :is(.m-select,.m-choice-preview){border-color:transparent;background-color:var(--m-layer)}
+:root[data-rc5-select=C] .schedule-dialog.ds04-dialog.menu04-surface[data-menu04=root] .m-choice :is(.m-select,.m-choice-preview){border-color:transparent;background-color:transparent;color:var(--m-muted)}
+}
+:root[data-rc5-rhythm=compact] .schedule-dialog.ds04-dialog.menu04-surface[data-menu04=root] .m-section{gap:4px}
+:root[data-rc5-rhythm=compact] .schedule-dialog.ds04-dialog.menu04-surface[data-menu04=root] .ed-body{gap:20px}
+:root[data-rc5-rhythm=compact] .schedule-dialog.ds04-dialog.menu04-surface[data-menu04=root] :is(.m-row-label,button.m-link){gap:12px}
+:root[data-rc5-rhythm=airy] .schedule-dialog.ds04-dialog.menu04-surface[data-menu04=root] .ed-body{gap:24px}
+:root[data-rc5-rhythm=airy] .schedule-dialog.ds04-dialog.menu04-surface[data-menu04=root] :is(.m-row-label,button.m-link){gap:12px}
+@media(forced-colors:none) and (hover:hover){
+:root[data-rc5-select=C] .schedule-dialog.ds04-dialog.menu04-surface[data-menu04=root] .m-choice:hover :is(.m-select,.m-choice-preview){background-color:var(--m-layer)}
+}
 </style>
 </head>
 <body>
