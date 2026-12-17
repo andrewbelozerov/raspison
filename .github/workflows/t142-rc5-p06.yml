@@ -1,0 +1,94 @@
+name: RC5 P06 dependent surfaces audit
+on:
+  push:
+    branches: [t142-menu-polish-rc5]
+    paths: ['.github/workflows/t142-rc5-p06.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fa46e8cf40203c249499c8c052d8774eaf07af80
+          path: before
+      - name: Browser
+        run: |
+          pip install playwright pillow
+          python -m playwright install --with-deps chromium
+      - name: Audit actual interfaces
+        run: |
+          mkdir -p evidence
+          python -m http.server 8765 --bind 127.0.0.1 >/tmp/http.log 2>&1 &
+          cat > /tmp/audit.py <<'PY'
+          import json,pathlib,traceback
+          from playwright.sync_api import sync_playwright
+          out=pathlib.Path('evidence')
+          results=[]
+          with sync_playwright() as p:
+            browser=p.chromium.launch()
+            for theme in ('light','dark'):
+              ctx=browser.new_context(viewport={'width':390,'height':950},device_scale_factor=1,is_mobile=True,has_touch=True,color_scheme=theme,locale='ru-RU',timezone_id='Asia/Tbilisi',user_agent='Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36')
+              page=ctx.new_page();page.set_default_timeout(5000)
+              errs=[];page.on('pageerror',lambda e:errs.append(str(e)))
+              def snap(name):
+                page.wait_for_timeout(150)
+                page.screenshot(path=str(out/f'{theme}-{name}.png'),animations='disabled')
+                data=page.evaluate("""()=>{const d=document.querySelector('dialog[open]'),r=d?.getBoundingClientRect(),host=d?.querySelector('m-install');const nodes=[...d?.querySelectorAll('button,a,select,input,.m-editor,.m-note,.m-status,.ed-head,.m-actions')||[]];return {screen:d?.dataset.menu04,rect:r&&{w:r.width,h:r.height},scroll:d&&[d.scrollWidth,d.clientWidth],focus:document.activeElement?.className,controls:nodes.filter(e=>e.getClientRects().length).map(e=>{const c=getComputedStyle(e),b=e.getBoundingClientRect();return {text:e.innerText||e.value||e.getAttribute('aria-label'),cls:e.className,w:b.width,h:b.height,font:c.fontSize,weight:c.fontWeight,color:c.color,bg:c.backgroundColor,border:c.borderColor,radius:c.borderRadius,gap:c.gap}}),shadow:!!host?.shadowRoot}}""")
+                results.append(dict(theme=theme,name=name,data=data,errors=list(errs)))
+              def close():
+                page.evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close())")
+                page.wait_for_timeout(120)
+              def menu():
+                page.locator('[data-action=settings]').click()
+                page.locator('[data-menu04=root]').wait_for()
+              try:
+                page.goto('http://127.0.0.1:8765/before/index.html',wait_until='domcontentloaded')
+                page.wait_for_function('!!window.App')
+                install=page.locator('m-install')
+                install.wait_for()
+                snap('first-install')
+                install.locator('[slot=go]').click()
+                intro=page.locator('[data-menu04=intro]');intro.wait_for()
+                snap('intro')
+                intro.locator('[data-field=role]').select_option('parent')
+                intro.locator('[data-field=duration]').select_option('30')
+                intro.locator('button.m-primary').first.click()
+                intro.wait_for(state='hidden')
+                menu()
+                page.locator('[data-menu-key=share]').click()
+                page.locator('[data-menu04=share]').wait_for();snap('share')
+                page.locator('[data-menu04=share] button').filter(has_text='QR').first.click();snap('share-qr')
+                close();menu()
+                page.locator('[data-menu-key=install]').click()
+                page.locator('[data-menu04=install]').wait_for();snap('install')
+                close();menu()
+                page.locator('[data-field=role]').select_option('student')
+                page.locator('.m-editor').wait_for();snap('role')
+                page.locator('.m-editor button').filter(has_text='Отмена').click()
+                page.locator('[data-field=duration]').select_option('other')
+                page.locator('.m-input').wait_for();snap('duration')
+                page.locator('.m-input').fill('99999');snap('validation')
+                page.keyboard.press('Escape')
+                page.locator('.m-discard').wait_for();snap('discard')
+                close();menu()
+                # Fault injection in browser test only: reproduce actual application's failure rendering.
+                page.evaluate("window.App.commitMenu=async()=>false;window.App.readMenu=async()=>({state:window.App.state,rev:window.App.revision,setupComplete:true})")
+                page.locator('[data-field=num]').select_option('student')
+                page.locator('.m-failure:not([hidden])').wait_for();snap('save-error')
+              except Exception as e:
+                results.append(dict(theme=theme,error=str(e),trace=traceback.format_exc(),errors=errs))
+              finally:ctx.close()
+            browser.close()
+          (out/'audit.json').write_text(json.dumps(results,ensure_ascii=False,indent=2))
+          print(json.dumps([{k:r.get(k) for k in ('theme','name','error','errors')} for r in results],ensure_ascii=False))
+          PY
+          python /tmp/audit.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rc5-p06-audit
+          path: evidence/
+          retention-days: 7
