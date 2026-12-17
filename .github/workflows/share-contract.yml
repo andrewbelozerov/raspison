@@ -1,0 +1,27 @@
+name: Share contract — provider neutral and offline migration
+on:
+  push:
+    branches: [t142-menu-polish-rc5]
+    paths: ['index.html','sw.js','releases/**','qa/share_contract.py','.github/workflows/share-contract.yml','AGENTS.md','AI_CALIBRATION.md']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  share-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 245ca832518b2b1043601edd682ab2a4bb38e258
+          path: old-baseline
+      - run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - run: python qa/share_contract.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: share-contract-evidence
+          path: share-evidence/
