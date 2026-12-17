@@ -2977,10 +2977,10 @@ function showMenu(forceFallback=false,focusKey=null,feedback=''){
  const info=durationInfo(s),du=field(b,mt(5),'clock','duration',dOptions(info,info.value),info.value,v=>{if(v==='other'){const panel=customDuration(c,b,du,info,info.value,x=>mSave(c,'duration',x),()=>showMenu(false,'duration'));lockDraft(c,panel,()=>showMenu(false,'duration'));}else if(v)mSave(c,'duration',v);});if(!info.max){du.s.disabled=true;b.append(node('p',mt(42),'m-note'));}
  field(b,mt(6),'numbers','num',[['school','0, 1, 2…'],['student','1, 2, 3…']],pref.numbering||'school',v=>mSave(c,'num',v));
  function go(target){if(!mIsOwner(c)||mLocked(c)||c.dirty)return;c.d.close();app.menuRoute(target);}
- r.append(mlink(mt(14),'calendar',()=>go('calendar'),'calendar'));if(pref.adultMode){r.append(mlink(mt(15),'chart',()=>go('year'),'year'));}else{r.append(mlink(mt(12),'calendar',()=>go('year'),'year'));}if(app.hasSubjects())r.append(mlink(mt(13),'chart',()=>go('subjects'),'subjects'));
+ r.append(mlink(mt(14),'calendar',()=>go('calendar'),'calendar'));if(pref.adultMode){r.append(mlink(({ru:'Статистика',uk:'Статистика',ka:'სტატისტიკა'})[lang()]||'Статистика','chart',()=>go('year'),'year'));}else{r.append(mlink(mt(12),'calendar',()=>go('year'),'year'));if(app.hasSubjects())r.append(mlink(mt(13),'chart',()=>go('subjects'),'subjects'));}
  if(pref.adultMode){const school=section(p);school.append(mlink(t142Label('about'),'school',()=>{if(mIsOwner(c)&&!mLocked(c)&&!c.dirty)showT142('about');},'t142-about','child'),mlink(t142Label('contacts'),'contacts',()=>{if(mIsOwner(c)&&!mLocked(c)&&!c.dirty)showT142('contacts');},'t142-contacts','child'));p.insertBefore(school,z);}
  if(secure){z.append(mlink(mt(16)==='Поделиться'?'Поделиться приложением':mt(16),'share',()=>showShare(false,()=>showMenu(false,'share')),'share','child'));if(routeNow()!=='standalone'){const i=mlink(routeNow()==='manual'?t('howInstall'):mt(48),'download',()=>install(false,()=>showMenu(false,'install')),'install',routeNow()==='manual'?'child':'command');i.dataset.menuInstall='';z.append(i);}}
- if(!z.children.length)z.remove();const foot=node('footer',null,'m-footer');foot.className='family-sign';foot.innerHTML='<span>R5.30 · T142 RC1</span><span>Matthew <b>EDU</b></span>';p.append(status,foot);
+ if(!z.children.length)z.remove();const foot=node('footer',null,'m-footer');foot.className='family-sign';foot.innerHTML='<span>R5.30 · T142 RC2</span><span>Matthew <b>EDU</b></span>';p.append(status,foot);
  const d=menuDialog('Расписон',p,'root');if(!d)return;c=mContext(d,p,status);language.bindRegister();if(focusKey)d.querySelector('[data-field="'+focusKey+'"],[data-menu-key="'+focusKey+'"]')?.focus({preventScroll:true});return d;
 }
 function lockDraft(c,panel,cancel){c.dirty=true;for(const e of c.d.querySelectorAll('button,select,input'))if(!panel.contains(e)&&!e.classList.contains('ds04-close'))e.disabled=true;const close=c.d.querySelector('.ds04-close');const ask=()=>{if(mLocked(c))return;let confirm=panel.querySelector('.m-discard');if(confirm)return;confirm=node('div',null,'m-discard m-editor');confirm.append(node('p',mt(44),'m-note'));const a=node('div',null,'m-actions');a.append(mbutton(mt(45),()=>confirm.remove()),mbutton(mt(46),()=>{c.dirty=false;c.d.close()},true));confirm.append(a);panel.append(confirm);};c.discard=ask;close.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();ask();},true);}
@@ -4241,6 +4241,9 @@ body family-link :is(button,a):active{background:#414141}
 .schedule-dialog.ds04-dialog.menu04-surface[data-menu04=install] details[open]{display:grid;gap:12px}
 @media(forced-colors:active){.schedule-dialog.ds04-dialog.menu04-surface .ed-head .ed-icon:focus-visible{outline-color:Highlight}}
 </style><style id="t142-parent-menu-rc1">
+/* Adult root: navigation labels are sufficient; arrows remain inside disclosures and back controls. */
+.schedule-dialog.ds04-dialog.menu04-surface[data-menu04=root]:has([data-menu-key="t142-about"]) .m-link .m-chevron{display:none!important}
+
 .menu04-surface .t142-panel{gap:12px!important;min-width:0}
 .menu04-surface .t142-intro,.menu04-surface .t142-sources{display:grid;gap:4px;padding:0 10px;min-width:0}
 .menu04-surface .t142-name{font-size:1.25rem;line-height:1.3;font-weight:500;color:var(--m-fg)}
