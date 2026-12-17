@@ -2980,7 +2980,7 @@ function showMenu(forceFallback=false,focusKey=null,feedback=''){
  r.append(mlink(mt(14),'calendar',()=>go('calendar'),'calendar'));if(pref.adultMode){r.append(mlink(({ru:'Статистика',uk:'Статистика',ka:'სტატისტიკა'})[lang()]||'Статистика','chart',()=>go('year'),'year'));}else{r.append(mlink(mt(12),'calendar',()=>go('year'),'year'));if(app.hasSubjects())r.append(mlink(mt(13),'chart',()=>go('subjects'),'subjects'));}
  if(pref.adultMode){const school=section(p);school.append(mlink(t142Label('about'),'school',()=>{if(mIsOwner(c)&&!mLocked(c)&&!c.dirty)showT142('about');},'t142-about','child'),mlink(t142Label('contacts'),'contacts',()=>{if(mIsOwner(c)&&!mLocked(c)&&!c.dirty)showT142('contacts');},'t142-contacts','child'));p.insertBefore(school,z);}
  if(secure){z.append(mlink(mt(16)==='Поделиться'?'Поделиться приложением':mt(16),'share',()=>showShare(false,()=>showMenu(false,'share')),'share','child'));if(routeNow()!=='standalone'){const i=mlink(routeNow()==='manual'?t('howInstall'):mt(48),'download',()=>install(false,()=>showMenu(false,'install')),'install',routeNow()==='manual'?'child':'command');i.dataset.menuInstall='';z.append(i);}}
- if(!z.children.length)z.remove();const foot=node('footer',null,'m-footer');foot.className='family-sign';foot.innerHTML='<span>R5.30 · T142 RC2</span><span>Matthew <b>EDU</b></span>';p.append(status,foot);
+ if(!z.children.length)z.remove();const foot=node('footer',null,'m-footer');foot.className='family-sign';foot.innerHTML='<span>R5.30 · T142 RC3</span><span>Matthew <b>EDU</b></span>';p.append(status,foot);
  const d=menuDialog('Расписон',p,'root');if(!d)return;c=mContext(d,p,status);language.bindRegister();if(focusKey)d.querySelector('[data-field="'+focusKey+'"],[data-menu-key="'+focusKey+'"]')?.focus({preventScroll:true});return d;
 }
 function lockDraft(c,panel,cancel){c.dirty=true;for(const e of c.d.querySelectorAll('button,select,input'))if(!panel.contains(e)&&!e.classList.contains('ds04-close'))e.disabled=true;const close=c.d.querySelector('.ds04-close');const ask=()=>{if(mLocked(c))return;let confirm=panel.querySelector('.m-discard');if(confirm)return;confirm=node('div',null,'m-discard m-editor');confirm.append(node('p',mt(44),'m-note'));const a=node('div',null,'m-actions');a.append(mbutton(mt(45),()=>confirm.remove()),mbutton(mt(46),()=>{c.dirty=false;c.d.close()},true));confirm.append(a);panel.append(confirm);};c.discard=ask;close.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();ask();},true);}
@@ -4271,6 +4271,24 @@ body family-link :is(button,a):active{background:#414141}
 .menu04-surface .t142-status:empty{display:none}
 .menu04-surface .t142-summary:focus-visible,.menu04-surface .t142-copy:focus-visible,.menu04-surface .t142-link:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 @media(forced-colors:active){.menu04-surface .t142-topic[open]{outline:1px solid CanvasText}}
+/* T142 RC3 — inherit the R5.30 root menu type and control scale. */
+body dialog.schedule-dialog.ds04-dialog[open]:is([data-menu04="t142-about"],[data-menu04="t142-contacts"]),
+body dialog.schedule-dialog.ds04-dialog[open]:is([data-menu04="t142-about"],[data-menu04="t142-contacts"]) :is(button,select,h2,span,div,a,summary){font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif!important}
+body dialog.schedule-dialog.ds04-dialog[open]:is([data-menu04="t142-about"],[data-menu04="t142-contacts"]){--m-target:44px;--t142-type-body:1rem;--t142-leading-body:1.35;--t142-type-meta:.875rem;--t142-leading-meta:1.45}
+body dialog.schedule-dialog.ds04-dialog[open]:is([data-menu04="t142-about"],[data-menu04="t142-contacts"]) .ed-head{display:flex!important;align-items:center!important;min-height:48px!important;margin:0 0 16px!important;padding:0!important;gap:8px}
+body dialog.schedule-dialog.ds04-dialog[open]:is([data-menu04="t142-about"],[data-menu04="t142-contacts"]) .ed-head h2{flex:1;font-weight:500!important;font-size:1.375rem!important;line-height:1.25!important;letter-spacing:-.02em!important;margin:0!important;text-align:left!important;color:inherit!important}
+body dialog.schedule-dialog.ds04-dialog[open]:is([data-menu04="t142-about"],[data-menu04="t142-contacts"]) .ed-head button{display:grid!important;place-items:center!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;margin:0 -8px 0 0!important;padding:0!important;border:0!important;background:transparent!important;color:inherit!important;opacity:.7}
+body dialog.schedule-dialog.ds04-dialog[open]:is([data-menu04="t142-about"],[data-menu04="t142-contacts"]) .ed-head button:first-child{margin:0 0 0 -8px!important}
+body dialog.schedule-dialog.ds04-dialog[open]:is([data-menu04="t142-about"],[data-menu04="t142-contacts"]) .ed-head button svg{width:22px!important;height:22px!important}
+.menu04-surface .t142-panel{gap:16px!important}
+.menu04-surface .t142-stack{gap:8px}
+.menu04-surface .t142-intro,.menu04-surface .t142-sources{padding-inline:12px}
+.menu04-surface .t142-topic .t142-summary{padding:12px;min-height:var(--m-target)}
+.menu04-surface .t142-body{padding:4px 12px 12px;gap:12px}
+.menu04-surface :is(.t142-name,.t142-title,.t142-label,.t142-value,.t142-link){font-size:var(--t142-type-body);line-height:var(--t142-leading-body)}
+.menu04-surface .t142-muted,.menu04-surface .t142-sources .t142-link{font-size:var(--t142-type-meta);line-height:var(--t142-leading-meta)}
+.menu04-surface .t142-contact-row{min-height:var(--m-target)}
+.menu04-surface .t142-copy{min-width:var(--m-target);min-height:var(--m-target)}
 </style>
 </head>
 <body>
