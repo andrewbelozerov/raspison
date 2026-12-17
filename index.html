@@ -4324,23 +4324,22 @@ svg[data-lucide]{fill:none!important;stroke:currentColor!important;stroke-width:
 [data-control="C03"] .ui-icon:has(svg[data-lucide]){inline-size:var(--lucide-nav-size);block-size:var(--lucide-nav-size)}
 </style>
 <style id="t142-rc5-menu-lab">
-/* Root menu only. A: current outline; B: soft fill; C: quiet unboxed value.
-   Default A pending owner selection; lab variants selected via document data attributes. */
-.schedule-dialog.ds04-dialog.menu04-surface[data-menu04=root] .ed-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-block-end:4px;min-height:48px}
-.schedule-dialog.ds04-dialog.menu04-surface[data-menu04=root] .ed-head .m-label{margin:0;min-width:0;overflow-wrap:anywhere}
-.schedule-dialog.ds04-dialog.menu04-surface[data-menu04=root] .ed-head .m-label:focus{outline:none}
-.schedule-dialog.ds04-dialog.menu04-surface[data-menu04=root] .ed-head .ds04-close{margin:0;flex:none}
+/* RC5 P04: C Compact selected. Root menu only; typography and native controls unchanged. */
+body dialog.schedule-dialog.ds04-dialog[open][data-menu04=root] .ed-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 4px!important;min-height:48px}
+body dialog.schedule-dialog.ds04-dialog[open][data-menu04=root] .ed-head .m-label{margin:0!important;min-width:0;overflow-wrap:anywhere}
+body dialog.schedule-dialog.ds04-dialog[open][data-menu04=root] .ed-head .m-label:focus{outline:none}
+body dialog.schedule-dialog.ds04-dialog[open][data-menu04=root] .ed-head .ds04-close{margin:0 -4px 0 0!important;flex:none}
+body dialog.schedule-dialog.ds04-dialog[open][data-menu04=root] .m-section{gap:4px!important}
+body dialog.schedule-dialog.ds04-dialog[open][data-menu04=root] :is(.ed-body,.ds04-panel){gap:20px!important}
+.schedule-dialog.ds04-dialog.menu04-surface[data-menu04=root] :is(.m-row-label,button.m-link){gap:12px}
 @media(forced-colors:none){
-:root[data-rc5-select=B] .schedule-dialog.ds04-dialog.menu04-surface[data-menu04=root] .m-choice :is(.m-select,.m-choice-preview){border-color:transparent;background-color:var(--m-layer)}
-:root[data-rc5-select=C] .schedule-dialog.ds04-dialog.menu04-surface[data-menu04=root] .m-choice :is(.m-select,.m-choice-preview){border-color:transparent;background-color:transparent;color:var(--m-muted)}
+.schedule-dialog.ds04-dialog.menu04-surface[data-menu04=root] .m-choice :is(.m-select,.m-choice-preview){border-color:transparent;background-color:transparent;color:var(--m-muted)}
+.schedule-dialog.ds04-dialog.menu04-surface[data-menu04=root] .m-choice .m-select{text-align-last:end}
+.schedule-dialog.ds04-dialog.menu04-surface[data-menu04=root] .m-choice .m-choice-preview{text-align:end}
+.schedule-dialog.ds04-dialog.menu04-surface[data-menu04=root] .m-choice:active :is(.m-select,.m-choice-preview){background-color:var(--m-layer)}
 }
-:root[data-rc5-rhythm=compact] body dialog.schedule-dialog.ds04-dialog[open][data-menu04=root] .m-section{gap:4px!important}
-:root[data-rc5-rhythm=compact] body dialog.schedule-dialog.ds04-dialog[open][data-menu04=root] :is(.ed-body,.ds04-panel){gap:20px!important}
-:root[data-rc5-rhythm=compact] .schedule-dialog.ds04-dialog.menu04-surface[data-menu04=root] :is(.m-row-label,button.m-link){gap:12px}
-:root[data-rc5-rhythm=airy] body dialog.schedule-dialog.ds04-dialog[open][data-menu04=root] :is(.ed-body,.ds04-panel){gap:28px!important}
-:root[data-rc5-rhythm=airy] .schedule-dialog.ds04-dialog.menu04-surface[data-menu04=root] :is(.m-row-label,button.m-link){gap:12px}
 @media(forced-colors:none) and (hover:hover){
-:root[data-rc5-select=C] .schedule-dialog.ds04-dialog.menu04-surface[data-menu04=root] .m-choice:hover :is(.m-select,.m-choice-preview){background-color:var(--m-layer)}
+.schedule-dialog.ds04-dialog.menu04-surface[data-menu04=root] .m-choice:hover :is(.m-select,.m-choice-preview){background-color:var(--m-layer)}
 }
 </style>
 </head>
