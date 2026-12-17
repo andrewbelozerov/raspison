@@ -49,13 +49,13 @@ jobs:
                 page.wait_for_function('!!window.App')
                 install=page.locator('m-install')
                 install.wait_for()
-                snap('first-install')
+                pass # already captured
                 install.locator('[slot=go]').click()
                 intro=page.locator('[data-menu04=intro]');intro.wait_for()
-                snap('intro')
+                pass # already captured
                 intro.locator('[data-field=role]').select_option('parent')
                 intro.locator('[data-field=duration]').select_option('30')
-                intro.locator('button.m-primary').first.click()
+                intro.get_by_role('button',name='К расписанию',exact=True).click()
                 intro.wait_for(state='hidden')
                 menu()
                 page.locator('[data-menu-key=share]').click()
@@ -89,6 +89,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: rc5-p06-audit
+          name: rc5-p06-audit-remaining
           path: evidence/
           retention-days: 7
