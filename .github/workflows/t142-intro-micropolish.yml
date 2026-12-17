@@ -1,0 +1,73 @@
+name: RC5 intro micro-polish preview
+on:
+  push:
+    branches: [t142-menu-polish-rc5]
+    paths: ['.github/workflows/t142-intro-micropolish.yml']
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Compare isolated candidate
+        run: |
+          mkdir -p evidence
+          python -m http.server 8765 --bind 127.0.0.1 >/tmp/intro-http.log 2>&1 &
+          python - <<'PY'
+          import pathlib,re,json
+          from playwright.sync_api import sync_playwright
+          src=pathlib.Path('index.html').read_text()
+          begin=src.index('<style id="t142-rc5-p06">')
+          end=src.index('</style>',begin)
+          block=src[begin:end]
+          lines=block.splitlines(keepends=True)
+          removed=[l for l in lines if '[data-menu04=intro] .m-choice' in l]
+          assert len(removed)==5,removed
+          candidate=src[:begin]+''.join(l for l in lines if l not in removed)+src[end:]
+          assert re.findall(r'<script\b[^>]*>.*?</script>',src,re.S)==re.findall(r'<script\b[^>]*>.*?</script>',candidate,re.S)
+          pathlib.Path('evidence/candidate.patch.txt').write_text(''.join(removed))
+          results=[]
+          with sync_playwright() as p:
+            browser=p.chromium.launch()
+            for theme in ('light','dark'):
+              for width in (320,390):
+                for variant in ('before','after'):
+                  ctx=browser.new_context(viewport={'width':width,'height':950},device_scale_factor=1,is_mobile=True,has_touch=True,color_scheme=theme,locale='ru-RU',timezone_id='Asia/Tbilisi',service_workers='block',user_agent='Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36')
+                  ctx.add_init_script("""window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();e.stopImmediatePropagation()},true);Object.defineProperty(navigator,'install',{value:undefined,configurable:true})""")
+                  if variant=='after':
+                    ctx.route('**/index.html',lambda r:r.fulfill(status=200,content_type='text/html; charset=utf-8',body=candidate))
+                  page=ctx.new_page()
+                  errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+                  page.goto('http://127.0.0.1:8765/index.html',wait_until='domcontentloaded')
+                  page.locator('m-install').locator('[slot=go]').click()
+                  intro=page.locator('[data-menu04=intro]');intro.wait_for()
+                  page.wait_for_timeout(200)
+                  name=f'{variant}-{theme}-{width}'
+                  page.screenshot(path=f'evidence/{name}.png',animations='disabled')
+                  info=intro.evaluate("""d=>({text:d.innerText,overflow:d.scrollWidth>d.clientWidth,controls:[...d.querySelectorAll('select')].map(e=>({field:e.dataset.field,radius:getComputedStyle(e).borderRadius,border:getComputedStyle(e).borderColor,font:getComputedStyle(e).fontSize,options:[...e.options].map(o=>[o.value,o.text])}))})""")
+                  assert not info['overflow']
+                  intro.locator('[data-field=role]').select_option('parent')
+                  intro.locator('[data-field=duration]').select_option('30')
+                  intro.get_by_role('button',name='К расписанию',exact=True).click()
+                  intro.wait_for(state='hidden')
+                  assert not errors,errors
+                  results.append(dict(name=name,info=info))
+                  print('PASS',name,flush=True)
+                  ctx.close()
+            browser.close()
+          for a,b in zip(results[::2],results[1::2]):
+              assert a['info']['text']==b['info']['text']
+              assert [c['options'] for c in a['info']['controls']]==[c['options'] for c in b['info']['controls']]
+              assert [c['font'] for c in a['info']['controls']]==[c['font'] for c in b['info']['controls']]
+          pathlib.Path('evidence/results.json').write_text(json.dumps(results,ensure_ascii=False,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: intro-micropolish-evidence
+          path: evidence/
