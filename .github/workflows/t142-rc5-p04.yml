@@ -1,0 +1,74 @@
+name: RC5 P04 final composition
+on:
+  push:
+    branches: [t142-menu-polish-rc5]
+    paths: ['.github/workflows/t142-rc5-p04.yml']
+permissions:
+  contents: read
+jobs:
+  composition:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fa46e8cf40203c249499c8c052d8774eaf07af80
+          path: after
+      - name: Browser
+        run: |
+          pip install playwright pillow
+          python -m playwright install --with-deps chromium
+      - name: Capture selected final composition
+        run: |
+          mkdir -p evidence
+          git -C after rev-parse HEAD > evidence/commit.txt
+          python -m http.server 8765 --bind 127.0.0.1 >/tmp/rc5-http.log 2>&1 &
+          cat >/tmp/p04.py <<'PY'
+          import json,pathlib,traceback
+          from playwright.sync_api import sync_playwright
+          out=pathlib.Path('evidence')
+          results=[]
+          with sync_playwright() as p:
+            browser=p.chromium.launch()
+            for theme in ('light','dark'):
+              for role in ('parent','student'):
+                key=f'{role}-{theme}'
+                ctx=browser.new_context(viewport={'width':390,'height':1100},device_scale_factor=1,is_mobile=True,has_touch=True,color_scheme=theme,locale='ru-RU',timezone_id='Asia/Tbilisi')
+                ctx.add_init_script("localStorage.setItem('raspison.school.install.seen.v1','1')")
+                page=ctx.new_page()
+                page.set_default_timeout(6000)
+                errs=[]
+                page.on('pageerror',lambda e: errs.append(str(e)))
+                try:
+                  page.goto('http://127.0.0.1:8765/after/index.html',wait_until='domcontentloaded')
+                  page.wait_for_function('!!window.App')
+                  intro=page.locator('[data-menu04=intro]')
+                  intro.wait_for()
+                  intro.locator('[data-field=role]').select_option(role)
+                  intro.locator('[data-field=duration]').select_option('30')
+                  intro.get_by_role('button',name='К расписанию',exact=True).click()
+                  intro.wait_for(state='hidden')
+                  page.locator('[data-action=settings]').click()
+                  d=page.locator('[data-menu04=root]')
+                  d.wait_for()
+                  page.wait_for_timeout(200)
+                  m=d.evaluate("""d=>{const rect=e=>{const b=e.getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height}},css=e=>{const c=getComputedStyle(e);return {font:c.fontSize,family:c.fontFamily,weight:c.fontWeight,line:c.lineHeight,color:c.color,bg:c.backgroundColor,border:c.borderColor,gap:c.gap,margin:c.margin,padding:c.padding,textAlign:c.textAlign,textAlignLast:c.textAlignLast,backgroundPosition:c.backgroundPosition,backgroundImage:c.backgroundImage,outline:c.outlineStyle}};return {dialog:rect(d),style:css(d),scrollHeight:d.scrollHeight,clientHeight:d.clientHeight,scrollWidth:d.scrollWidth,clientWidth:d.clientWidth,head:rect(d.querySelector('.ed-head')),headStyle:css(d.querySelector('.ed-head')),headText:d.querySelector('.ed-head').innerText,headLabel:css(d.querySelector('.ed-head .m-label')),close:rect(d.querySelector('.ds04-close')),closeStyle:css(d.querySelector('.ds04-close')),sectionGap:getComputedStyle(d.querySelector('.m-section')).gap,bodyGap:getComputedStyle(d.querySelector('.ed-body')).gap,rows:[...d.querySelectorAll('.m-row,.m-link')].map(e=>({text:e.innerText,rect:rect(e),style:css(e),label:e.querySelector('.m-row-label,.m-link-text')?css(e.querySelector('.m-row-label,.m-link-text')):null,icon:e.querySelector('.m-icon')?rect(e.querySelector('.m-icon')):null})),choices:[...d.querySelectorAll('.m-choice')].map(e=>{const s=e.querySelector('select'),v=e.querySelector('.m-choice-preview'),display=getComputedStyle(s).opacity==='0'?v:s;return {value:s.value,rect:rect(e),target:rect(s),style:css(display),label:s.selectedOptions[0].text}})}}""")
+                  m['key']=key;m['errors']=errs
+                  page.screenshot(path=str(out/f'{key}-RC5.png'),animations='disabled')
+                  results.append(m)
+                  print(json.dumps({'key':key,'height':m['dialog']['h'],'gaps':[m['sectionGap'],m['bodyGap']],'headMargin':m['headStyle']['margin'],'valueColors':[c['style']['color'] for c in m['choices']],'errors':errs},ensure_ascii=False),flush=True)
+                except Exception as e:
+                  results.append({'key':key,'error':str(e),'trace':traceback.format_exc(),'errors':errs})
+                finally:ctx.close()
+            browser.close()
+          (out/'metrics.json').write_text(json.dumps(results,ensure_ascii=False,indent=2))
+          assert len(results)==4 and all('error' not in x and not x['errors'] and x['headText']=='Приложение' and x['sectionGap']=='4px' and x['bodyGap']=='20px' and x['scrollHeight']<=x['clientHeight']+1 and x['scrollWidth']<=x['clientWidth']+1 and all(min(c['target']['w'],c['target']['h'])>=44 for c in x['choices']) for x in results)
+          print('P04 4/4')
+          PY
+          python /tmp/p04.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rc5-p04-composition
+          path: evidence/
+          retention-days: 7
