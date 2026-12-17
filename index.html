@@ -2924,6 +2924,47 @@ function bindMenuRegister(field,context,eligible,active){
   d.addEventListener('scroll',reset,{...opts,capture:true,passive:true});window.addEventListener('blur',reset,opts);document.addEventListener('visibilitychange',reset,opts);
  };
 }
+
+/* T142 RC1 — frozen Russian parent information, menu-only child dialogs */
+const T142_ABOUT=[{"title":"Масштаб школы","summary":"На 75% крупнее средней школы Тбилиси по числу учащихся.","sections":[["Численность","1 434 ученика против 817 в средней школе города."],["Вместимость","1 800 учащихся. Загрузка — около 80%. Обучение в две смены."]]},{"title":"Русский сектор","summary":"222 ученика — 15,5% учащихся школы.","sections":[["Численность","Русский сектор — 222 ученика, грузинский — 1 211."],["История","Русский сектор — как минимум с 2012 года."]]},{"title":"Педагоги","summary":"93 из 97 педагогов имеют статус старшего, ведущего или ментора.","sections":[["Профессиональные статусы","67 старших, 24 ведущих, 2 ментора, 4 — другие категории."],["Кадровая обеспеченность","14,8–14,9 ученика на педагога против 14,7 в среднем по Тбилиси."]]},{"title":"Здание школы","summary":"37 учебных кабинетов, 5 114 м² площади здания, 1,41 га территории.","sections":[["Состояние здания","В крыле со спортивным и актовым залами выявлены конструктивные повреждения II степени. Принят план усиления конструкций. Отчётность — к июлю 2027 года. Завершение работ не подтверждено."]]},{"title":"История школы","summary":"Открыта в 1971 году.","sections":[["Первый директор","Тамаз Татишвили — впоследствии заместитель министра образования Грузии (1992–2004)."]]}];
+const T142_CONTACTS=[{"title":"Школьные вопросы","summary":"Расписание, оценки, учебники, организация обучения.","org":"Администрация школы №142","person":"Екатерина Энделадзе, директор","phone":"+995 32 264 70 11","email":"tbilisi142@mes.gov.ge","web":"https://142skola.edu.ge/","site":"142skola.edu.ge"},{"title":"Вопрос не решён в школе","summary":"Административные и организационные вопросы.","org":"Ресурсный центр Глдани–Надзаладеви","phone":"+995 32 269 24 91","email":"gldaninadzaladevi@mes.gov.ge"},{"title":"Психологическая помощь","summary":"Адаптация, тревожность, конфликты со сверстниками.","org":"Центр психосоциальной помощи","person":"Бесплатная помощь детям и родителям","phone":"0800 00 00 88","email":"pscenter@mes.gov.ge","web":"https://befriend.mes.gov.ge/psychologists/","site":"Запись к психологу","address":"Ул. Гурамишвили, 14","hours":"Будни, 09:00–18:00","note":"При записи уточните наличие русскоязычного специалиста."},{"title":"Качество образования","summary":"Образовательные стандарты и условия обучения.","org":"Национальный центр развития качества образования (EQE)","phone":"+995 32 202 21 21","email":"info@eqe.ge","web":"https://eqe.ge/","site":"eqe.ge"},{"title":"Правила обучения","summary":"Учебные программы и образовательное законодательство.","org":"Министерство образования Грузии","phone":"+995 32 220 02 20","web":"https://mesy.gov.ge/","site":"mesy.gov.ge"},{"title":"Защита прав ребёнка","summary":"Дискриминация, нарушение права на образование.","org":"Народный защитник Грузии","phone":"1481","web":"https://www.ombudsman.ge/","site":"ombudsman.ge","hours":"Круглосуточно"}];
+const T142_LABELS={ru:{about:'О школе',contacts:'Контакты'},uk:{about:'Про школу',contacts:'Контакти'},ka:{about:'სკოლის შესახებ',contacts:'კონტაქტები'}};
+const t142Label=k=>(T142_LABELS[lang()]||T142_LABELS.ru)[k];
+Object.assign(mi,{school:'<path d="M22 10v11H2V10l10-7zM6 21V13m12 8v-8m-9 8v-5h6v5"/><circle cx="12" cy="10" r="1"/>',contacts:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M5.5 16c0-4 7-4 7 0M15 9h3m-3 4h3"/>',phone:'<path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 3.09 5.18 2 2 0 0 1 5.08 3h3a2 2 0 0 1 2 1.72l.5 3.1a2 2 0 0 1-.57 2.11l-1.27 1.27a16 16 0 0 0 4 4l1.27-1.27a2 2 0 0 1 2.11-.57l3.1.5A2 2 0 0 1 22 16.92z"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',globe:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',pin:'<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2"/>'});
+function t142Link(label,url,cls='t142-link'){const a=node('a',label,cls);a.href=url;if(/^https:\/\//.test(url)){a.target='_blank';a.rel='noopener noreferrer';}return a;}
+function t142ContactRow(host,icon,label,url,copyable,status){
+ const line=node('div',null,'t142-contact-row');line.append(mg(icon));
+ line.append(url?t142Link(label,url):node('span',label,'t142-value'));
+ if(copyable){const b=button('',async()=>{try{await navigator.clipboard.writeText(label);status.textContent='Скопировано';}catch{status.textContent='Не удалось скопировать. Выделите текст.';}},'t142-copy');b.setAttribute('aria-label','Копировать '+label);b.append(mg('copy'));line.append(b);}
+ host.append(line);
+}
+function showT142(kind){
+ const app=window.App;if(!app?.state?.preferences?.adultMode)return;
+ const isAbout=kind==='about',p=node('div',null,'ds04-panel t142-panel');
+ p.lang='ru';const items=isAbout?T142_ABOUT:T142_CONTACTS;
+ if(isAbout){const h=node('div',null,'t142-intro');h.append(node('div','Школа №142','t142-name'),node('div','Тбилиси · Государственная школа','t142-muted'));p.append(h);}
+ const stack=node('div',null,'t142-stack');p.append(stack);
+ items.forEach((item,i)=>{
+  const d=node('details',null,'t142-topic');d.setAttribute('name','t142-'+kind);const s=node('summary',null,'t142-summary'),heading=node('span',null,'t142-heading');
+  heading.append(node('span',item.title,'t142-title'),node('span',item.summary,'t142-muted'));s.append(heading,mg('chevron','m-icon t142-chevron'));
+  const body=node('div',null,'t142-body');d.append(s,body);stack.append(d);
+  s.addEventListener('click',()=>{if(!d.open)for(const other of stack.querySelectorAll('details[open]'))if(other!==d)other.open=false;});
+  if(isAbout){for(const [label,value] of item.sections){const block=node('div',null,'t142-block');block.append(node('div',label,'t142-label'),node('div',value,'t142-value'));body.append(block);}}
+  else{
+   const org=node('div',null,'t142-block');org.append(node('div',item.org,'t142-label'));if(item.person)org.append(node('div',item.person,'t142-muted'));body.append(org);
+   const list=node('div',null,'t142-channels'),status=node('div',null,'t142-muted t142-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+   t142ContactRow(list,'phone',item.phone,'tel:'+item.phone.replace(/[^+\d]/g,''),true,status);
+   if(item.email)t142ContactRow(list,'mail',item.email,'mailto:'+item.email,true,status);
+   if(item.web)t142ContactRow(list,'globe',item.site,item.web,false,status);
+   if(item.address)t142ContactRow(list,'pin',item.address,null,false,status);
+   if(item.hours)t142ContactRow(list,'clock',item.hours,null,false,status);
+   body.append(list,status);if(item.note)body.append(node('div',item.note,'t142-muted'));
+  }
+  if(i===0)d.open=true;
+ });
+ if(isAbout){const f=node('div',null,'t142-sources');f.append(node('div','Источники · 2026','t142-muted'),t142Link('Документы авторизации','https://eqe.ge/media/34576/1163798.pdf'),t142Link('Статистика Тбилиси','https://www.etaloni.ge/geo/main/index/122519'));p.append(f);}
+ return menuDialog(isAbout?'О школе':'Контакты',p,'t142-'+kind,()=>showMenu(false,'t142-'+kind));
+}
 function showMenu(forceFallback=false,focusKey=null,feedback=''){
  const app=window.App;if(!app||!app.menuAllowed())return;const s=app.state,pref=s.preferences,p=node('div',null,'ds04-panel'),status=node('p',feedback,'m-status');status.setAttribute('role','status');
  const a=section(p,mt(0)),b=section(p,mt(4)),r=section(p),z=section(p);let c;const field=(g,label,ic,key,opts,value,fn)=>{const f=mfield(label,ic,key,opts,value,fn);g.append(f.r);return f;};
@@ -2937,8 +2978,9 @@ function showMenu(forceFallback=false,focusKey=null,feedback=''){
  field(b,mt(6),'numbers','num',[['school','0, 1, 2…'],['student','1, 2, 3…']],pref.numbering||'school',v=>mSave(c,'num',v));
  function go(target){if(!mIsOwner(c)||mLocked(c)||c.dirty)return;c.d.close();app.menuRoute(target);}
  r.append(mlink(mt(14),'calendar',()=>go('calendar'),'calendar'));if(pref.adultMode){r.append(mlink(mt(15),'chart',()=>go('year'),'year'));}else{r.append(mlink(mt(12),'calendar',()=>go('year'),'year'));}if(app.hasSubjects())r.append(mlink(mt(13),'chart',()=>go('subjects'),'subjects'));
+ if(pref.adultMode){const school=section(p);school.append(mlink(t142Label('about'),'school',()=>{if(mIsOwner(c)&&!mLocked(c)&&!c.dirty)showT142('about');},'t142-about','child'),mlink(t142Label('contacts'),'contacts',()=>{if(mIsOwner(c)&&!mLocked(c)&&!c.dirty)showT142('contacts');},'t142-contacts','child'));p.insertBefore(school,z);}
  if(secure){z.append(mlink(mt(16)==='Поделиться'?'Поделиться приложением':mt(16),'share',()=>showShare(false,()=>showMenu(false,'share')),'share','child'));if(routeNow()!=='standalone'){const i=mlink(routeNow()==='manual'?t('howInstall'):mt(48),'download',()=>install(false,()=>showMenu(false,'install')),'install',routeNow()==='manual'?'child':'command');i.dataset.menuInstall='';z.append(i);}}
- if(!z.children.length)z.remove();const foot=node('footer',null,'m-footer');foot.className='family-sign';foot.innerHTML='<span>R5.30</span><span>Matthew <b>EDU</b></span>';p.append(status,foot);
+ if(!z.children.length)z.remove();const foot=node('footer',null,'m-footer');foot.className='family-sign';foot.innerHTML='<span>R5.30 · T142 RC1</span><span>Matthew <b>EDU</b></span>';p.append(status,foot);
  const d=menuDialog('Расписон',p,'root');if(!d)return;c=mContext(d,p,status);language.bindRegister();if(focusKey)d.querySelector('[data-field="'+focusKey+'"],[data-menu-key="'+focusKey+'"]')?.focus({preventScroll:true});return d;
 }
 function lockDraft(c,panel,cancel){c.dirty=true;for(const e of c.d.querySelectorAll('button,select,input'))if(!panel.contains(e)&&!e.classList.contains('ds04-close'))e.disabled=true;const close=c.d.querySelector('.ds04-close');const ask=()=>{if(mLocked(c))return;let confirm=panel.querySelector('.m-discard');if(confirm)return;confirm=node('div',null,'m-discard m-editor');confirm.append(node('p',mt(44),'m-note'));const a=node('div',null,'m-actions');a.append(mbutton(mt(45),()=>confirm.remove()),mbutton(mt(46),()=>{c.dirty=false;c.d.close()},true));confirm.append(a);panel.append(confirm);};c.discard=ask;close.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();ask();},true);}
@@ -4198,7 +4240,36 @@ body family-link :is(button,a):active{background:#414141}
 .schedule-dialog.ds04-dialog.menu04-surface .ds04-panel>[hidden],.schedule-dialog.ds04-dialog.menu04-surface .ds04-panel>.ds04-status:empty{display:none!important}
 .schedule-dialog.ds04-dialog.menu04-surface[data-menu04=install] details[open]{display:grid;gap:12px}
 @media(forced-colors:active){.schedule-dialog.ds04-dialog.menu04-surface .ed-head .ed-icon:focus-visible{outline-color:Highlight}}
-</style></head>
+</style><style id="t142-parent-menu-rc1">
+.menu04-surface .t142-panel{gap:12px!important;min-width:0}
+.menu04-surface .t142-intro,.menu04-surface .t142-sources{display:grid;gap:4px;padding:0 10px;min-width:0}
+.menu04-surface .t142-name{font-size:1.25rem;line-height:1.3;font-weight:500;color:var(--m-fg)}
+.menu04-surface .t142-stack{display:grid;gap:4px;min-width:0}
+.menu04-surface .t142-topic{min-width:0;border:0;padding:0;margin:0;border-radius:12px;background:transparent}
+.menu04-surface .t142-topic[open]{background:var(--m-layer)}
+.menu04-surface .t142-topic .t142-summary{display:flex;align-items:flex-start;gap:8px;min-height:44px;list-style:none;cursor:pointer;padding:10px;box-sizing:border-box;border-radius:12px}
+.menu04-surface .t142-summary::-webkit-details-marker{display:none}
+.menu04-surface .t142-summary::marker{content:""}
+.menu04-surface .t142-heading,.menu04-surface .t142-block{display:grid;gap:4px;min-width:0}
+.menu04-surface .t142-heading{flex:1}
+.menu04-surface .t142-title{font-size:1rem;line-height:1.4;font-weight:500;color:var(--m-fg)}
+.menu04-surface .t142-muted{font-size:.875rem;line-height:1.45;color:var(--m-muted);overflow-wrap:anywhere}
+.menu04-surface .t142-chevron{margin-top:3px;transform:rotate(90deg)}
+.menu04-surface .t142-topic[open] .t142-chevron{transform:rotate(-90deg)}
+.menu04-surface .t142-body{display:grid;gap:12px;padding:2px 10px 14px;min-width:0}
+.menu04-surface .t142-label,.menu04-surface .t142-value,.menu04-surface .t142-link{font-size:.875rem;line-height:1.5;color:var(--m-fg);overflow-wrap:anywhere;min-width:0}
+.menu04-surface .t142-label{font-weight:500}
+.menu04-surface .t142-value,.menu04-surface .t142-link{font-weight:400}
+.menu04-surface .t142-channels{display:grid;gap:2px;min-width:0}
+.menu04-surface .t142-contact-row{display:flex;align-items:center;gap:8px;min-height:44px;min-width:0}
+.menu04-surface .t142-contact-row>.t142-link,.menu04-surface .t142-contact-row>.t142-value{flex:1;user-select:text}
+.schedule-dialog.ds04-dialog.menu04-surface .t142-link{text-decoration:underline;text-underline-offset:3px}
+.schedule-dialog.ds04-dialog.menu04-surface .t142-copy{display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;min-height:44px;border:0;border-radius:8px;padding:0;background:transparent}
+.menu04-surface .t142-status:empty{display:none}
+.menu04-surface .t142-summary:focus-visible,.menu04-surface .t142-copy:focus-visible,.menu04-surface .t142-link:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media(forced-colors:active){.menu04-surface .t142-topic[open]{outline:1px solid CanvasText}}
+</style>
+</head>
 <body>
 <div class="ios-status-surface" aria-hidden="true"></div>
 <main id="app"></main>
