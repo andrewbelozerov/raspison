@@ -1,0 +1,136 @@
+name: RC5 P06 comparative acceptance
+on:
+  push:
+    branches: [t142-menu-polish-rc5]
+    paths: ['.github/workflows/t142-rc5-p06-acceptance.yml']
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fa46e8cf40203c249499c8c052d8774eaf07af80
+          path: before
+      - uses: actions/checkout@v4
+        with:
+          ref: 002ce9ec888044279833a1a37a98d357e6bbfcf0
+          path: after
+      - name: Browser
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Independent scenarios
+        run: |
+          mkdir -p evidence
+          git -C before rev-parse HEAD > evidence/before-commit.txt
+          git -C after rev-parse HEAD > evidence/after-commit.txt
+          python -m http.server 8765 --bind 127.0.0.1 >/tmp/p06-http.log 2>&1 &
+          cat >/tmp/p06.py <<'PY'
+          import json,pathlib,traceback
+          from playwright.sync_api import sync_playwright
+          out=pathlib.Path('evidence')
+          results=[]
+          cases={'before':['install','role','duration','validation','discard','save-error','root','about','contacts'],'after':['first-install','intro','share','share-qr','install','role','duration','validation','discard','save-error','root','about','contacts']}
+          with sync_playwright() as p:
+            browser=p.chromium.launch()
+            for version,names in cases.items():
+              for theme in ('light','dark'):
+                for name in names:
+                  key=f'{version}-{theme}-{name}'
+                  ctx=browser.new_context(viewport={'width':390,'height':950},device_scale_factor=1,is_mobile=True,has_touch=True,color_scheme=theme,locale='ru-RU',timezone_id='Asia/Tbilisi',user_agent='Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36')
+                  ctx.add_init_script("""window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();e.stopImmediatePropagation()},true);try{Object.defineProperty(navigator,'install',{value:undefined,configurable:true})}catch(e){}""")
+                  page=ctx.new_page();page.set_default_timeout(4500)
+                  errs=[];page.on('pageerror',lambda e:errs.append(str(e)))
+                  try:
+                    page.goto(f'http://127.0.0.1:8765/{version}/index.html',wait_until='domcontentloaded')
+                    page.wait_for_function('!!window.App')
+                    inst=page.locator('m-install')
+                    inst.wait_for()
+                    if name!='first-install':
+                      inst.locator('[slot=go]').click()
+                      intro=page.locator('[data-menu04=intro]');intro.wait_for()
+                      if name!='intro':
+                        intro.locator('[data-field=role]').select_option('parent')
+                        intro.locator('[data-field=duration]').select_option('30')
+                        intro.get_by_role('button',name='К расписанию',exact=True).click()
+                        intro.wait_for(state='hidden')
+                        page.locator('[data-action=settings]').click()
+                        d=page.locator('[data-menu04=root]');d.wait_for()
+                        if name.startswith('share'):
+                          d.locator('[data-menu-key=share]').click()
+                          d=page.locator('[data-menu04=share]');d.wait_for()
+                          if name=='share-qr':
+                            d.get_by_role('button',name='QR-код',exact=True).click()
+                            d.locator('.m-qr svg').wait_for()
+                        elif name=='install':
+                          d.locator('[data-menu-key=install]').click()
+                          d=page.locator('[data-menu04=install]');d.wait_for()
+                        elif name=='role':
+                          d.locator('[data-field=role]').select_option('student')
+                          d.locator('.m-editor').wait_for()
+                        elif name in ('duration','validation','discard'):
+                          d.locator('[data-field=duration]').select_option('other')
+                          d.locator('.m-input').wait_for()
+                          if name=='validation':d.locator('.m-input').fill('99999')
+                          if name=='discard':
+                            d.locator('.m-input').fill('37')
+                            page.keyboard.press('Escape')
+                            d.locator('.m-discard').wait_for()
+                        elif name=='save-error':
+                          page.evaluate("window.App.commitMenu=async()=>false;window.App.readMenu=async()=>({state:window.App.state,rev:window.App.revision,setupComplete:true})")
+                          d.locator('[data-field=num]').select_option('student')
+                          d.locator('.m-failure:not([hidden])').wait_for()
+                        elif name in ('about','contacts'):
+                          d.locator('[data-menu-key=t142-'+name+']').click()
+                          page.wait_for_function("(n)=>document.querySelector('dialog[open]')?.dataset.menu04?.includes(n)",arg=name)
+                    page.wait_for_timeout(150)
+                    page.screenshot(path=str(out/f'{key}.png'),animations='disabled')
+                    data=page.evaluate("""()=>{const d=document.querySelector('dialog[open]'),host=d?.querySelector('m-install'),nodes=[...d.querySelectorAll('button,a,select,input,.m-editor,.m-note,.m-status,.ed-head,.m-actions,.ds04-step')];const r=e=>{const b=e.getBoundingClientRect();return [b.x,b.y,b.width,b.height]};return {kind:d.dataset.menu04||'first-install',theme:document.documentElement.dataset.theme,dialog:r(d),scroll:[d.scrollWidth,d.clientWidth],focus:document.activeElement?.className,controls:nodes.filter(e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden').map(e=>{const c=getComputedStyle(e);return {text:e.innerText||e.value||e.getAttribute('aria-label'),cls:e.className,rect:r(e),font:c.fontSize,weight:c.fontWeight,line:c.lineHeight,color:c.color,bg:c.backgroundColor,border:c.borderColor,radius:c.borderRadius,gap:c.gap}}),shadow:!!host?.shadowRoot}}""")
+                    result=dict(key=key,data=data,errors=list(errs))
+                    # Exercise the actual control after the screenshot, without leaving the test context.
+                    if version=='after':
+                      if name=='role':
+                        d.get_by_role('button',name='Применить',exact=True).click()
+                        page.wait_for_function("window.App.state.preferences.adultMode===false")
+                      elif name=='duration':
+                        d.locator('.m-input').fill('37')
+                        d.get_by_role('button',name='Применить',exact=True).click()
+                        page.wait_for_function("document.querySelector('[data-menu04=root] [data-field=duration]')?.value==='37'")
+                      elif name=='validation':
+                        assert d.get_by_role('button',name='Применить',exact=True).is_disabled()
+                        assert d.locator('.m-input').get_attribute('aria-invalid')=='true'
+                      elif name=='discard':
+                        d.get_by_role('button',name='Остаться',exact=True).click()
+                        d.locator('.m-discard').wait_for(state='hidden')
+                        assert d.locator('.m-input').input_value()=='37'
+                      elif name=='share-qr':
+                        assert d.locator('.m-qr svg').is_visible()
+                      elif name=='save-error':
+                        assert d.get_by_role('button',name='Повторить',exact=True).is_enabled()
+                      elif name=='install':
+                        d.locator('summary').click()
+                        assert d.locator('details').get_attribute('open') is not None
+                    result['actionPass']=True
+                    results.append(result)
+                    print('CAPTURE',key,'OK',flush=True)
+                  except Exception as e:
+                    results.append(dict(key=key,error=str(e),trace=traceback.format_exc(),errors=list(errs)))
+                    try:page.screenshot(path=str(out/f'{key}-failure.png'))
+                    except:pass
+                    print('FAIL',key,str(e),flush=True)
+                  finally:ctx.close()
+            browser.close()
+          (out/'metrics.json').write_text(json.dumps(results,ensure_ascii=False,indent=2))
+          print('P06',sum(not x.get('error') and not x.get('errors') for x in results),'OF',len(results))
+          assert all(not x.get('error') and not x.get('errors') for x in results)
+          PY
+          python /tmp/p06.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rc5-p06-acceptance
+          path: evidence/
+          retention-days: 7
