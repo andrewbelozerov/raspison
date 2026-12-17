@@ -1,0 +1,44 @@
+name: iOS UX01 nonregression final bytes
+on:
+  push:
+    branches: [qa-ios-ux01-nonregression]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  ios:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: ANDROID-UX01-WebKit-evidence
+          run-id: 50104555289
+          github-token: ${{ github.token }}
+          path: android-ux01/out
+      - name: Verify exact final candidate
+        run: |
+          python3 - <<'PY'
+          import pathlib,hashlib
+          p=pathlib.Path('android-ux01/out/public/index.html')
+          b=p.read_bytes()
+          assert hashlib.sha256(b).hexdigest()=='9da71e3f7e66566ab79f75251669f2b0f92a28347ddc6fed06a6dc1f140a4aa1'
+          a=b'.menu04-surface .android-sdk-option{min-height:44px;'
+          assert b.count(a)==1
+          b=b.replace(a,b'.menu04-surface :is(.android-sdk-trigger,.android-sdk-option){-webkit-tap-highlight-color:transparent}\n'+a)
+          assert hashlib.sha256(b).hexdigest()=='6fb166a65b8ce8c0fcb9abdeff371397951adcc1306a796c0386afe3d0d5ccea'
+          p.write_bytes(b)
+          PY
+      - name: WebKit engine
+        run: |
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps webkit
+      - name: Additional iOS acceptance
+        run: python3 android-ux01/ios-extra.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: IOS-UX01-final-evidence
+          path: android-ux01/out/evidence
+          retention-days: 7
