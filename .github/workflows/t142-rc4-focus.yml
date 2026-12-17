@@ -1,0 +1,112 @@
+name: T142 RC4 focused browser diagnostics
+on:
+  push:
+    branches: [qa-t142-lucide-rc4]
+    paths: ['.github/workflows/t142-rc4-focus.yml']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: t142-parent-menu-rc1
+          path: before
+      - uses: actions/checkout@v4
+        with:
+          ref: t142-lucide-rc4
+          path: after
+      - name: Install browser
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Run comparison
+        run: |
+          mkdir -p evidence
+          git -C before rev-parse HEAD > evidence/before-commit.txt
+          git -C after rev-parse HEAD > evidence/after-commit.txt
+          python -m http.server 8765 --bind 127.0.0.1 > /tmp/t142-http.log 2>&1 &
+          cat > /tmp/qa.py <<'PY'
+          import json, pathlib, traceback
+          from playwright.sync_api import sync_playwright
+          out=pathlib.Path('evidence')
+          results=[]
+          with sync_playwright() as p:
+            browser=p.chromium.launch()
+            for version in ('before','after'):
+              for width in (390,):
+                for theme in ('light','dark'):
+                  for scale in (100,):
+                    for role in ('parent',):
+                      key=f'{version}-{width}-{theme}-{scale}-{role}'
+                      ctx=browser.new_context(viewport={'width':width,'height':900},device_scale_factor=1,is_mobile=True,has_touch=True,color_scheme=theme,locale='ru-RU',timezone_id='Asia/Tbilisi')
+                      ctx.add_init_script("localStorage.setItem('raspison.school.install.seen.v1','1')")
+                      page=ctx.new_page()
+                      page.set_default_timeout(4000)
+                      errors=[]
+                      page.on('pageerror',lambda e: errors.append(str(e)))
+                      def snap(screen):
+                        page.screenshot(path=str(out/f'{key}-{screen}.png'),animations='disabled')
+                        metrics=page.evaluate("""() => [...document.querySelectorAll('svg')].filter(s=>s.getClientRects().length && getComputedStyle(s).visibility!=='hidden').map(s=>{const b=s.getBoundingClientRect(), c=getComputedStyle(s), t=s.closest('button,a,summary');const r=t?.getBoundingClientRect();return {name:s.dataset.lucide||'',viewBox:s.getAttribute('viewBox'),stroke:c.strokeWidth,fill:c.fill,width:b.width,height:b.height,target:r&&[r.width,r.height],label:t?.getAttribute('aria-label')||t?.innerText||''}})""")
+                        results.append(dict(key=key,screen=screen,icons=metrics,errors=list(errors)));print(key,screen,len(metrics),flush=True)
+                      def close():
+                        page.evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close())")
+                        page.wait_for_timeout(150)
+                      def menu():
+                        page.locator('[data-action=settings]').click()
+                        page.locator('[data-menu04=root]').wait_for()
+                      try:
+                        page.goto(f'http://127.0.0.1:8765/{version}/index.html',wait_until='domcontentloaded')
+                        page.wait_for_function('!!window.App')
+                        intro=page.locator('[data-menu04=intro]')
+                        intro.wait_for(timeout=6000)
+                        intro.locator('[data-field=role]').select_option(role)
+                        intro.locator('[data-field=duration]').select_option('30')
+                        intro.get_by_role('button',name='К расписанию',exact=True).click()
+                        intro.wait_for(state='hidden',timeout=6000)
+                        page.evaluate("(s)=>document.documentElement.style.setProperty('font-size',(16*s/100)+'px','important')",scale)
+                        page.wait_for_timeout(200)
+                        snap('day')
+                        menu();snap('menu')
+                        if role=='parent':
+                          for item in ('t142-about','t142-contacts'):
+                            page.locator(f'[data-menu-key={item}]').click()
+                            page.locator(f'[data-menu04={item}]').wait_for()
+                            snap(item)
+                            details=page.locator('dialog[open] details')
+                            if details.count():
+                              details.first.locator('summary').click()
+                              snap(item+'-expanded')
+                            close();menu()
+                        page.locator('[data-menu-key=calendar]').click()
+                        page.wait_for_timeout(200);snap('calendar');close()
+                        menu();page.locator('[data-menu-key=year]').click()
+                        page.wait_for_timeout(200);snap('statistics');close()
+                        menu()
+                        if page.locator('[data-menu-key=share]').count():
+                          page.locator('[data-menu-key=share]').click()
+                          page.wait_for_timeout(150);snap('share');close()
+                        else: close()
+                        week=page.locator('[data-action=view]')
+                        if week.count():
+                          week.first.click();page.wait_for_timeout(150);snap('week')
+                      except Exception as e:
+                        results.append(dict(key=key,error=str(e),pageerrors=errors,trace=traceback.format_exc()))
+                        try:snap('failure')
+                        except Exception:pass
+                      finally:
+                        ctx.close()
+            browser.close()
+          (out/'metrics.json').write_text(json.dumps(results,ensure_ascii=False,indent=2))
+          print(json.dumps([{'key':x['key'],'error':x.get('error'),'pageerrors':x.get('pageerrors')} for x in results if 'error' in x][:4],ensure_ascii=False))
+          print(json.dumps({'records':len(results),'screenshots':len(list(out.glob('*.png'))),'failed_configurations':[x['key'] for x in results if 'error' in x]},ensure_ascii=False))
+          PY
+          python /tmp/qa.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: t142-rc4-focused-evidence
+          path: evidence/
+          retention-days: 7
