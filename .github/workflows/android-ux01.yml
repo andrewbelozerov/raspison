@@ -1,0 +1,24 @@
+name: ANDROID-UX01 isolated SDK build
+on:
+  push:
+    branches: [android-ux01-rc1-candidate]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Official SDK and build dependencies
+        run: npm install --save-exact --ignore-scripts @openai/apps-sdk-ui@0.2.2 react@19.0.0 react-dom@19.0.0 tailwindcss@4.0.17 esbuild@0.25.12 postcss@8.5.6 postcss-selector-parser@7.1.0
+      - name: Build candidate
+        run: |
+          node android-ux01/build.mjs
+          python3 android-ux01/patch.py
+          cp package-lock.json android-ux01/out/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ANDROID-UX01-candidate
+          path: android-ux01/out
+          retention-days: 7
