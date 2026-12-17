@@ -1,0 +1,143 @@
+name: RC5 P05 stabilization
+on:
+  push:
+    branches: [t142-menu-polish-rc5]
+    paths: ['.github/workflows/t142-rc5-p05.yml']
+permissions:
+  contents: read
+jobs:
+  matrix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fa46e8cf40203c249499c8c052d8774eaf07af80
+          path: candidate
+      - name: Browser
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Run P05
+        run: |
+          mkdir -p evidence
+          git -C candidate rev-parse HEAD > evidence/commit.txt
+          python -m http.server 8765 --bind 127.0.0.1 >/tmp/rc5-http.log 2>&1 &
+          cat >/tmp/p05.py <<'PY'
+          import json,pathlib,traceback
+          from playwright.sync_api import sync_playwright
+          out=pathlib.Path('evidence')
+          results=[]
+          actions=[]
+          url='http://127.0.0.1:8765/candidate/index.html'
+          with sync_playwright() as p:
+            browser=p.chromium.launch()
+            for lang,locale in [('ru','ru-RU'),('uk','uk-UA'),('ka','ka-GE')]:
+              for theme in ('light','dark'):
+                for role in ('parent','student'):
+                  group=f'{lang}-{theme}-{role}'
+                  ctx=browser.new_context(viewport={'width':390,'height':900},device_scale_factor=1,is_mobile=True,has_touch=True,color_scheme=theme,locale=locale,timezone_id='Asia/Tbilisi')
+                  ctx.add_init_script("localStorage.setItem('raspison.school.install.seen.v1','1')")
+                  page=ctx.new_page()
+                  page.set_default_timeout(6000)
+                  errs=[]
+                  page.on('pageerror',lambda e: errs.append(str(e)))
+                  d=page.locator('[data-menu04=root]')
+                  def menu():
+                    page.locator('[data-action=settings]').click()
+                    d.wait_for()
+                  def close():
+                    page.keyboard.press('Escape')
+                    d.wait_for(state='hidden')
+                  try:
+                    page.goto(url,wait_until='domcontentloaded')
+                    page.wait_for_function('!!window.App')
+                    intro=page.locator('[data-menu04=intro]')
+                    intro.wait_for()
+                    intro.locator('[data-field=role]').select_option(role)
+                    intro.locator('[data-field=duration]').select_option('30')
+                    intro.locator('button.m-primary').first.click()
+                    intro.wait_for(state='hidden')
+                    menu()
+                    d.locator('[data-field=lang]').select_option(lang)
+                    page.wait_for_function("(l)=>document.documentElement.lang===l",arg=lang)
+                    d.wait_for()
+                    d.locator('[data-field=theme]').select_option(theme)
+                    page.wait_for_function("(t)=>document.documentElement.dataset.theme===t",arg=theme)
+                    d.wait_for()
+                    close()
+                    for width in (320,390,424):
+                      for scale in (100,150,200):
+                        key=f'{group}-{width}-{scale}'
+                        result={'key':key}
+                        try:
+                          page.set_viewport_size({'width':width,'height':900})
+                          page.evaluate("(s)=>document.documentElement.style.setProperty('font-size',(16*s/100)+'px','important')",scale)
+                          menu()
+                          page.wait_for_timeout(150)
+                          m=d.evaluate("""d=>{const rect=e=>{const b=e.getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height,right:b.right,bottom:b.bottom}},a=document.activeElement,b=rect(d);const choices=[...d.querySelectorAll('select.m-select')].map(s=>{const w=s.closest('.m-choice'),v=w.querySelector('.m-choice-preview'),label=s.labels[0],c=getComputedStyle(s),visible=c.opacity==='0'?v:s;return {field:s.dataset.field,value:s.value,target:rect(s),label:label?.innerText,visual:rect(visible),preview:visible===v,previewOverflow:visible===v&&v.scrollWidth>v.clientWidth+1,disabled:s.disabled,display:getComputedStyle(visible).display}});return {lang:document.documentElement.lang,theme:document.documentElement.dataset.theme,rootSize:getComputedStyle(document.documentElement).fontSize,dialog:b,scrollWidth:d.scrollWidth,clientWidth:d.clientWidth,scrollHeight:d.scrollHeight,clientHeight:d.clientHeight,head:d.querySelector('.ed-head').innerText,focus:a.className,choices,links:[...d.querySelectorAll('.m-link')].map(e=>({key:e.dataset.menuKey,rect:rect(e),text:e.innerText})),close:rect(d.querySelector('.ds04-close')),gaps:[getComputedStyle(d.querySelector('.m-section')).gap,getComputedStyle(d.querySelector('.ed-body')).gap]}}""")
+                          result.update(m)
+                          page.screenshot(path=str(out/f'{key}.png'),animations='disabled')
+                          # Native selector is still actionable even when an accessible preview is displayed.
+                          field=d.locator('[data-field=num]')
+                          old=field.input_value()
+                          other='student' if old=='school' else 'school'
+                          field.select_option(other)
+                          page.wait_for_function("(v)=>document.querySelector('[data-menu04=root] [data-field=num]')?.value===v && window.App.state.preferences.numbering===v",arg=other)
+                          d.locator('[data-field=num]').select_option(old)
+                          page.wait_for_function("(v)=>window.App.state.preferences.numbering===v",arg=old)
+                          result['selectRoundtrip']=True
+                          close()
+                          result['escapeRestored']=page.evaluate("document.activeElement?.dataset?.action==='settings'")
+                          page.locator('[data-action=settings]').focus()
+                          page.keyboard.press('Enter')
+                          d.wait_for()
+                          page.keyboard.press('Tab')
+                          result['keyboardClose']=page.evaluate("document.activeElement.classList.contains('ds04-close') && document.activeElement.matches(':focus-visible')")
+                          page.keyboard.press('Escape')
+                          d.wait_for(state='hidden')
+                          result['errors']=list(errs)
+                        except Exception as e:
+                          result['error']=str(e);result['errors']=list(errs)
+                          try:page.screenshot(path=str(out/f'{key}-failure.png'))
+                          except:pass
+                          try:page.evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close())")
+                          except:pass
+                        results.append(result)
+                        print(json.dumps({'key':key,'error':result.get('error'),'overflow':result.get('scrollWidth',0)-result.get('clientWidth',0),'selectRoundtrip':result.get('selectRoundtrip'),'keyboardClose':result.get('keyboardClose'),'errors':result.get('errors')},ensure_ascii=False),flush=True)
+                    # Persistence through actual reload, not just state mutation.
+                    page.set_viewport_size({'width':390,'height':900})
+                    page.evaluate("document.documentElement.style.removeProperty('font-size')")
+                    menu()
+                    d.locator('[data-field=duration]').select_option('35')
+                    page.wait_for_function("document.querySelector('[data-menu04=root] [data-field=duration]')?.value==='35'")
+                    page.wait_for_timeout(400)
+                    close()
+                    before=page.evaluate("JSON.stringify(window.App.state.preferences)")
+                    page.reload(wait_until='domcontentloaded')
+                    page.wait_for_function('!!window.App')
+                    menu()
+                    after=page.evaluate("JSON.stringify(window.App.state.preferences)")
+                    actions.append(dict(group=group,preferencesPersisted=json.loads(before)==json.loads(after),durationPersisted=d.locator('[data-field=duration]').input_value()=='35',languagePersisted=d.locator('[data-field=lang]').input_value()==lang,themePersisted=d.locator('[data-field=theme]').input_value()==theme,rolePersisted=d.locator('[data-field=role]').input_value()==role,errors=list(errs)))
+                    close()
+                  except Exception as e:
+                    actions.append(dict(group=group,error=str(e),trace=traceback.format_exc(),errors=errs))
+                    print('GROUP ERROR',group,str(e),flush=True)
+                  finally:ctx.close()
+            browser.close()
+          def good(r):
+            return not r.get('error') and not r.get('errors') and r['scrollWidth']<=r['clientWidth']+1 and r['selectRoundtrip'] and r['keyboardClose'] and r['escapeRestored'] and len(r['choices'])==5 and all(c['label'] and not c['previewOverflow'] and min(c['target']['w'],c['target']['h'])>=44 for c in r['choices']) and min(r['close']['w'],r['close']['h'])>=44 and r['gaps']==['4px','20px']
+          (out/'results.json').write_text(json.dumps(results,ensure_ascii=False,indent=2))
+          (out/'persistence.json').write_text(json.dumps(actions,ensure_ascii=False,indent=2))
+          print('P05 MATRIX',sum(good(r) for r in results),'OF',len(results),'EXPECTED 108')
+          print('FAILURES',json.dumps([{k:r.get(k) for k in ('key','error','scrollWidth','clientWidth','keyboardClose','escapeRestored','choices','errors')} for r in results if not good(r)][:6],ensure_ascii=False))
+          print('PERSISTENCE',json.dumps(actions,ensure_ascii=False))
+          assert len(results)==108 and all(good(r) for r in results) and len(actions)==12 and all(not a.get('error') and not a.get('errors') and all(a.get(k) for k in ('preferencesPersisted','durationPersisted','languagePersisted','themePersisted','rolePersisted')) for a in actions)
+          PY
+          python /tmp/p05.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rc5-p05-evidence
+          path: evidence/
+          retention-days: 7
