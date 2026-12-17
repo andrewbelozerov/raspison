@@ -117,13 +117,24 @@ with sync_playwright() as p:
                 dest=live/path;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(ROOT/path,dest)
             page.evaluate('async()=>{const r=await navigator.serviceWorker.ready;await r.update()}')
             page.wait_for_function('navigator.serviceWorker.getRegistration().then(r=>!!r.waiting)',timeout=20000)
+            # Observe real activation without introducing another in-scope client.
+            # A new navigation while the old worker is retiring can keep it alive.
+            observer=ctx.new_page()
+            cdp=ctx.new_cdp_session(observer)
+            versions={}
+            def on_versions(event):
+                for v in event['versions']:versions[v['versionId']]=v
+            cdp.on('ServiceWorker.workerVersionUpdated',on_versions)
+            cdp.send('ServiceWorker.enable')
             page.close()
-            page=ctx.new_page();page.goto(url+'/index.html',wait_until='domcontentloaded')
-            # Activation may race first navigation after closing old client.
-            for _ in range(10):
-                s=status(page)
-                if s and s['release']==release:break
-                page.close();page=ctx.new_page();page.wait_for_timeout(500);page.goto(url+'/index.html',wait_until='domcontentloaded')
+            for _ in range(60):
+                observer.wait_for_timeout(500)
+                active=[v for v in versions.values() if v.get('scriptURL')==url+'/sw.js' and v.get('status')=='activated']
+                pending=[v for v in versions.values() if v.get('scriptURL')==url+'/sw.js' and v.get('status') in ('installing','installed','activating')]
+                if not pending and active:break
+            print('SW versions after closing all scoped clients:',json.dumps(list(versions.values())),flush=True)
+            page=observer
+            page.goto(url+'/index.html',wait_until='domcontentloaded')
             controlled(page,release)
             assert page.locator('meta[name=schedule-release]').get_attribute('content')==release
             neutral(share(page))
