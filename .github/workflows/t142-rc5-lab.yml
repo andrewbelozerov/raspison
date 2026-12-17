@@ -16,7 +16,7 @@ jobs:
           path: before
       - uses: actions/checkout@v4
         with:
-          ref: da7647c2331e38a21f0e27ecf4451e448de2d03f
+          ref: 7673cab74fc827900c8d025fa0cf7913562f8f9f
           path: after
       - name: Install Chromium
         run: |
@@ -72,6 +72,34 @@ jobs:
                       d.wait_for(state='hidden')
                       m['restored']=page.evaluate("document.activeElement?.dataset?.action")
                       m['key']=key;m['errors']=list(errs)
+                      # Confirm pointer-open focus and keyboard-open focus are distinct from forced close focus.
+                      if version=='after':
+                        page.locator('[data-action=settings]').focus()
+                        page.keyboard.press('Enter')
+                        d.wait_for()
+                        m['keyboardInitial']=page.evaluate("document.activeElement.className")
+                        page.keyboard.press('Tab')
+                        m['keyboardTab']=page.evaluate("document.activeElement.className")
+                        m['keyboardOutline']=page.evaluate("getComputedStyle(document.activeElement).outlineStyle")
+                        page.keyboard.press('Escape')
+                        d.wait_for(state='hidden')
+                        page.locator('[data-action=settings]').click()
+                        d.wait_for()
+                        m['actualGaps']=d.evaluate("(d)=>[getComputedStyle(d.querySelector('.m-section')).gap,getComputedStyle(d.querySelector('.ed-body')).gap]")
+                        # Keep native select workflow and persistence; change a simple setting then restore.
+                        sel=d.locator('[data-field=num]')
+                        old=sel.input_value()
+                        options=sel.locator('option').evaluate_all("(els)=>els.map(e=>e.value)")
+                        other=next((v for v in options if v!=old),None)
+                        if other:
+                          sel.select_option(other)
+                          page.wait_for_timeout(300)
+                          m['nativeSelectChanged']=page.locator('[data-menu04=root] [data-field=num]').input_value()==other
+                          page.locator('[data-menu04=root] [data-field=num]').select_option(old)
+                          page.wait_for_timeout(300)
+                          m['nativeSelectRestored']=page.locator('[data-menu04=root] [data-field=num]').input_value()==old
+                        page.keyboard.press('Escape')
+                        d.wait_for(state='hidden')
                       results.append(m)
                       print(json.dumps({k:m[k] for k in ('key','focus','focusVisible','headText','tabFocus','tabVisible','restored','scrollHeight','clientHeight','errors')},ensure_ascii=False),flush=True)
                   except Exception as e:
@@ -91,7 +119,7 @@ jobs:
                 for i,(path,v) in enumerate(zip(paths,variants)):
                   canvas.paste(Image.open(path).convert('RGB'),(i*410+10,30));draw.text((i*410+10,6),v,fill='#222222',font=font)
                 canvas.save(out/f'{role}-{theme}-{group}-comparison.png')
-          print('CASES',len(results),'ERRORS',sum('error' in r or bool(r.get('errors')) for r in results))
+          print('CASES',len(results),'ERRORS',sum('error' in r or bool(r.get('errors')) for r in results));print('RC5 METRICS',json.dumps([{k:r.get(k) for k in ('key','actualGaps','keyboardInitial','keyboardTab','keyboardOutline','nativeSelectChanged','nativeSelectRestored')} for r in results if 'actualGaps' in r],ensure_ascii=False))
           PY
           python /tmp/lab.py
       - uses: actions/upload-artifact@v4
