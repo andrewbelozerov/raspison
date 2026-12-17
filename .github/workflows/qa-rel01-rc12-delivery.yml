@@ -1,0 +1,26 @@
+name: RC1.2 public HTTPS verification
+on:
+  push:
+    branches: [qa-rel01-rc12-delivery]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify public release and retained immutable assets
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import urllib.request,hashlib,base64,json
+          reader='https://andrewbelozerov.github.io/raspison/'
+          teacher='https://raspison-network-n01-lab.andrew-belozerov.workers.dev/'
+          items=[('reader-index',reader+'index.html','396df622f073c10397aae471b4cc90267314d95e4bf7d40100f7b54dc4c6eca3'),('reader-sw',reader+'sw.js','e8c96199b028a049f10436fce13224cb002cc8c8543025544be81dc1e17a1ab8'),('reader-payload',reader+'releases/NETWORK-N01-RELEASE01-RC1.2/payload.html','396df622f073c10397aae471b4cc90267314d95e4bf7d40100f7b54dc4c6eca3'),('reader-manifest',reader+'manifest.webmanifest','1c8ff1a251cc4c1d5bfbddb8a854f2c9f0f49ff11e46d50720c66ddfa0f42d4b'),('teacher-old-ux02',teacher+'releases/NETWORK-N01-RC2-UX02/payload.html','68a56eb0ce23abcab32317fd84c6fc320466e3ac18f557ae8b32298ae23e7844')]
+          for name,url,expected in items:
+              with urllib.request.urlopen(urllib.request.Request(url+'?cal012=delivery',headers={'Cache-Control':'no-cache','User-Agent':'Raspison release verification'}),timeout=20) as r:
+                  data=r.read();sha=hashlib.sha256(data).hexdigest();ext=url.rsplit('.',1)[-1]
+                  result={'name':name,'status':r.status,'size':len(data),'sha256':sha,'upload_hash':hashlib.sha256(base64.b64encode(data)+ext.encode()).hexdigest()[:32],'pass':sha==expected and r.status==200}
+                  print(json.dumps(result),flush=True)
+                  assert result['pass'],result
+          PY
