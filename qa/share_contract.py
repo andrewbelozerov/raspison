@@ -52,8 +52,20 @@ def controlled(page,expected):
         if s and s['release']==expected and s['ready']:return
         page.wait_for_timeout(250)
     raise AssertionError(f'wrong shell {s}, expected {expected}')
+class MigrationHandler(SimpleHTTPRequestHandler):
+    def do_GET(self):
+        # The test swaps files within the same second. Never return a false 304
+        # for a worker script based on checkout timestamps.
+        if self.path.split('?')[0].endswith('/sw.js'):
+            for key in ('If-Modified-Since','If-None-Match'):
+                if key in self.headers:del self.headers[key]
+        super().do_GET()
+    def end_headers(self):
+        if self.path.split('?')[0].endswith('/sw.js'):
+            self.send_header('Cache-Control','no-store')
+        super().end_headers()
 def serve(root):
-    h=functools.partial(SimpleHTTPRequestHandler,directory=str(root))
+    h=functools.partial(MigrationHandler,directory=str(root))
     server=ThreadingHTTPServer(('127.0.0.1',0),h)
     threading.Thread(target=server.serve_forever,daemon=True).start()
     return server,'http://127.0.0.1:'+str(server.server_port)
@@ -114,7 +126,11 @@ with sync_playwright() as p:
             d=share(page);assert d.locator('a[href]').count()>0
             record('baseline old fallback reproduced under real service worker')
             for path in ('index.html','sw.js',payload):
-                dest=live/path;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(ROOT/path,dest)
+                dest=live/path;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes((ROOT/path).read_bytes())
+            import urllib.request
+            with urllib.request.urlopen(url+'/sw.js') as response:
+                assert response.status==200
+                assert response.read()==(ROOT/'sw.js').read_bytes()
             page.evaluate('async()=>{const r=await navigator.serviceWorker.ready;await r.update()}')
             page.wait_for_function('navigator.serviceWorker.getRegistration().then(r=>!!r.waiting)',timeout=20000)
             # Observe real activation without introducing another in-scope client.
@@ -126,12 +142,13 @@ with sync_playwright() as p:
                 for v in event['versions']:versions[v['versionId']]=v
             cdp.on('ServiceWorker.workerVersionUpdated',on_versions)
             cdp.send('ServiceWorker.enable')
+            old_active={v['versionId'] for v in versions.values() if v.get('status')=='activated'}
             page.close()
             for _ in range(60):
                 observer.wait_for_timeout(500)
                 active=[v for v in versions.values() if v.get('scriptURL')==url+'/sw.js' and v.get('status')=='activated']
                 pending=[v for v in versions.values() if v.get('scriptURL')==url+'/sw.js' and v.get('status') in ('installing','installed','activating')]
-                if not pending and active:break
+                if not pending and any(v.get('versionId') not in old_active for v in active):break
             print('SW versions after closing all scoped clients:',json.dumps(list(versions.values())),flush=True)
             page=observer
             page.goto(url+'/index.html',wait_until='domcontentloaded')
