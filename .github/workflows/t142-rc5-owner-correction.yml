@@ -1,0 +1,90 @@
+name: RC5 owner correction — native share and install
+on:
+  push:
+    branches: [t142-menu-polish-rc5]
+    paths: ['.github/workflows/t142-rc5-owner-correction.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 10e6e0348892957cf976d4980640d3c9a1692f27
+      - run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Verify corrected routes only
+        run: |
+          mkdir -p evidence
+          python -m http.server 8765 --bind 127.0.0.1 >/tmp/rc5-http.log 2>&1 &
+          cat >/tmp/verify.py <<'PY'
+          import json,pathlib
+          from playwright.sync_api import sync_playwright
+          out=pathlib.Path('evidence')
+          results=[]
+          with sync_playwright() as p:
+            browser=p.chromium.launch()
+            for mode in ('native','unavailable','reject'):
+              for theme in ('light','dark'):
+                ctx=browser.new_context(viewport={'width':390,'height':950},device_scale_factor=1,is_mobile=True,has_touch=True,color_scheme=theme,locale='ru-RU',timezone_id='Asia/Tbilisi',user_agent='Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36')
+                ctx.add_init_script("""window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();e.stopImmediatePropagation()},true);Object.defineProperty(navigator,'install',{value:undefined,configurable:true});localStorage.setItem('raspison.school.install.seen.v1','1');""")
+                ctx.add_init_script("""(()=>{const mode=MODE;window.shareCalls=[];Object.defineProperty(navigator,'share',{configurable:true,value:mode==='unavailable'?undefined:async d=>{window.shareCalls.push(d);if(mode==='reject')throw new DOMException('Test rejection','NotAllowedError')}});Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>mode!=='unavailable'})})()""".replace('MODE',json.dumps(mode)))
+                page=ctx.new_page();page.set_default_timeout(5000)
+                errs=[];page.on('pageerror',lambda e:errs.append(str(e)))
+                key=mode+'-'+theme
+                try:
+                  page.goto('http://127.0.0.1:8765/index.html',wait_until='domcontentloaded')
+                  intro=page.locator('[data-menu04=intro]');intro.wait_for()
+                  intro.locator('[data-field=role]').select_option('parent')
+                  intro.locator('[data-field=duration]').select_option('30')
+                  intro.get_by_role('button',name='К расписанию',exact=True).click()
+                  intro.wait_for(state='hidden')
+                  def menu():
+                    page.locator('[data-action=settings]').click()
+                    page.locator('[data-menu04=root]').wait_for()
+                  menu()
+                  page.locator('[data-menu-key=share]').click()
+                  d=page.locator('[data-menu04=share]');d.wait_for()
+                  assert d.locator('a[href*="t.me"],a[href*="wa.me"]').count()==0
+                  assert d.get_by_role('button',name='Копировать',exact=True).is_visible()
+                  page.screenshot(path=str(out/(key+'-share.png')))
+                  send=d.get_by_role('button',name='Отправить ссылку',exact=True)
+                  if mode=='unavailable':
+                    assert send.count()==0
+                  else:
+                    send.click()
+                    assert len(page.evaluate('window.shareCalls'))==1
+                    assert page.evaluate('!!window.shareCalls[0].url')
+                    if mode=='native':d.wait_for(state='hidden')
+                    else:
+                      d.wait_for()
+                      assert send.count()==0
+                      assert d.locator('a[href*="t.me"],a[href*="wa.me"]').count()==0
+                  if d.is_visible():page.keyboard.press('Escape')
+                  d.wait_for(state='hidden')
+                  menu()
+                  page.locator('[data-menu-key=install]').click()
+                  install=page.locator('[data-menu04=install]');install.wait_for()
+                  assert install.locator('details,summary').count()==0
+                  assert install.locator('.ds04-step').count()>0
+                  page.screenshot(path=str(out/(key+'-install.png')))
+                  assert not errs
+                  results.append({'case':key,'pass':True,'native_api_calls':len(page.evaluate('window.shareCalls'))})
+                except Exception as e:
+                  results.append({'case':key,'pass':False,'error':str(e),'pageErrors':errs})
+                finally:ctx.close()
+            browser.close()
+          (out/'results.json').write_text(json.dumps(results,ensure_ascii=False,indent=2))
+          print('OWNER CORRECTION',json.dumps(results,ensure_ascii=False))
+          assert len(results)==6 and all(r['pass'] for r in results)
+          PY
+          python /tmp/verify.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rc5-owner-correction
+          path: evidence/
+          retention-days: 7
