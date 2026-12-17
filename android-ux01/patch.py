@@ -19,9 +19,10 @@ css+="""
 .menu04-surface .m-choice[data-android-sdk]:has(button.android-sdk-trigger:focus-visible){outline:2px solid var(--m-fg);outline-offset:2px;border-radius:24px}
 .menu04-surface .android-sdk-option{min-height:44px;box-sizing:border-box;font-family:inherit;font-size:1rem;line-height:1.35}
 .menu04-surface .android-sdk-skin [data-radix-popper-content-wrapper]{z-index:20!important}
+.menu04-surface .android-sdk-host:has([aria-expanded=true]){z-index:30}
 """
 js=(out/'sdk-select.js').read_text().replace('</script','<\\/script')
-s=once(s,'</head>','<style id="android-ux01-sdk">'+css+'</style><script id="android-ux01-sdk">'+js+'</script></head>')
+s=once(s,'</script></head>\n<body>','</script><style id="android-ux01-sdk">'+css+'</style><script id="android-ux01-sdk">'+js+'</script></head>\n<body>')
 s=once(s,'<span>REL01 RC1.2</span>','<span>REL01 RC1.3 UX01</span>')
 release='NETWORK-N01-RELEASE01-RC1.3-ANDROID-UX01'
 s=once(s,'content="NETWORK-N01-RELEASE01-RC1.2"','content="'+release+'"')

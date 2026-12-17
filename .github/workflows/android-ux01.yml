@@ -7,7 +7,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - name: Official SDK and build dependencies
@@ -17,7 +17,14 @@ jobs:
           node android-ux01/build.mjs
           python3 android-ux01/patch.py
           cp package-lock.json android-ux01/out/
+      - name: Install browser test harness
+        run: |
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium webkit
+      - name: Android Chromium and iOS WebKit regression
+        run: python3 android-ux01/test.py
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: ANDROID-UX01-candidate
           path: android-ux01/out
