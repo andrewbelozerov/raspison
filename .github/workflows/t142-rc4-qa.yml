@@ -18,6 +18,18 @@ jobs:
         with:
           ref: t142-lucide-rc4
           path: after
+      - name: Package exact checked-out files for independent local review
+        run: |
+          mkdir -p source-evidence
+          git -C before archive --format=zip HEAD > source-evidence/before.zip
+          git -C after archive --format=zip HEAD > source-evidence/after.zip
+          git -C before rev-parse HEAD > source-evidence/before-commit.txt
+          git -C after rev-parse HEAD > source-evidence/after-commit.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: t142-rc4-source-evidence
+          path: source-evidence/
+          retention-days: 7
       - name: Install browser
         run: |
           pip install playwright
@@ -64,7 +76,7 @@ jobs:
                         intro.wait_for(timeout=6000)
                         intro.locator('[data-field=role]').select_option(role)
                         intro.locator('[data-field=duration]').select_option('30')
-                        intro.locator('.m-primary').click()
+                        intro.get_by_role('button',name='К расписанию',exact=True).click()
                         intro.wait_for(state='hidden',timeout=6000)
                         page.evaluate("(s)=>document.documentElement.style.setProperty('font-size',(16*s/100)+'px','important')",scale)
                         page.wait_for_timeout(200)
@@ -100,6 +112,7 @@ jobs:
                         ctx.close()
             browser.close()
           (out/'metrics.json').write_text(json.dumps(results,ensure_ascii=False,indent=2))
+          print(json.dumps([{'key':x['key'],'error':x.get('error'),'pageerrors':x.get('pageerrors')} for x in results if 'error' in x][:4],ensure_ascii=False))
           print(json.dumps({'records':len(results),'screenshots':len(list(out.glob('*.png'))),'failed_configurations':[x['key'] for x in results if 'error' in x]},ensure_ascii=False))
           PY
           python /tmp/qa.py
