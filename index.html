@@ -6,7 +6,7 @@
 <meta name="theme-color" content="">
 <meta name="color-scheme" content="light dark">
 <title data-i18n="app.title">Расписон</title>
-<meta name="schedule-release" content="NETWORK-N01-RELEASE01-RC1.1">
+<meta name="schedule-release" content="NETWORK-N01-RELEASE01-RC1.2">
 <meta property="og:type" content="website"><meta property="og:title" content="Расписон — школьное расписание"><meta property="og:description" content="6 класс · 2026/27. Расписание на день и неделю, время выхода и учебная статистика.">
 <style id="design-foundation">
 /* GENERATED DESIGN FOUNDATION: edit canonical.json, then build.py. */
@@ -1324,7 +1324,7 @@ const Design=Object.freeze({
 :root[data-ux-context=C] #app .uxr1-weather-point{white-space:normal;flex-wrap:wrap;max-width:100%;}
 #app .day-weather-caption{font-size:.875rem;color:var(--r2-muted);overflow-wrap:anywhere;}
 </style>
-<meta name="ds04-release" content="NETWORK-N01-RELEASE01-RC1.1"><meta name="robots" content="noindex,nofollow"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icons/apple-touch-icon-db3c7a6275e9.png"><link rel="icon" href="./icons/favicon-32-f44a7926e69d.png"><style id="ds04-delivery">/* Delivery controls only; existing Carbon semantic tokens. */
+<meta name="ds04-release" content="NETWORK-N01-RELEASE01-RC1.2"><meta name="robots" content="noindex,nofollow"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icons/apple-touch-icon-db3c7a6275e9.png"><link rel="icon" href="./icons/favicon-32-f44a7926e69d.png"><style id="ds04-delivery">/* Delivery controls only; existing Carbon semantic tokens. */
 
 @media(max-height:480px){:root{--dg-rhythm-section:var(--dg-rhythm-item);--dg-rhythm-module:var(--dg-rhythm-item);}}
 
@@ -3001,7 +3001,7 @@ function showMenu(forceFallback=false,focusKey=null,feedback=''){
  if(!teacher){if(pref.adultMode){r.append(mlink(({ru:'Статистика',uk:'Статистика',ka:'სტატისტიკა'})[lang()]||'Статистика','chart',()=>go('year'),'year'));}else{r.append(mlink(({ru:'Учебный год',uk:'Навчальний рік',ka:'სასწავლო წელი'})[lang()]||'Учебный год','chart',()=>go('year'),'year'));}}
  if(teacher||pref.adultMode){const school=section(p);if(!teacher)school.append(mlink(t142Label('about'),'school',()=>{if(mIsOwner(c)&&!mLocked(c)&&!c.dirty)showT142('about');},'t142-about','child'));school.append(mlink(t142Label('contacts'),'contacts',()=>{if(mIsOwner(c)&&!mLocked(c)&&!c.dirty)showT142('contacts');},'t142-contacts','child'));p.insertBefore(school,z);}
  if(secure){z.append(mlink(mt(16)==='Поделиться'?'Поделиться приложением':mt(16),'share',()=>showShare(false,()=>showMenu(false,'share')),'share','child'));if(routeNow()!=='standalone'){const i=mlink(routeNow()==='manual'?t('howInstall'):mt(48),'download',()=>install(false,()=>showMenu(false,'install')),'install',routeNow()==='manual'?'child':'command');i.dataset.menuInstall='';z.append(i);}}
- if(!z.children.length)z.remove();const foot=node('footer',null,'m-footer');foot.className='family-sign';foot.innerHTML='<span>REL01 RC1.1</span><span>Matthew <b>EDU</b></span>';p.append(status,foot);
+ if(!z.children.length)z.remove();const foot=node('footer',null,'m-footer');foot.className='family-sign';foot.innerHTML='<span>REL01 RC1.2</span><span>Matthew <b>EDU</b></span>';p.append(status,foot);
  const d=menuDialog(t('menu'),p,'root');if(!d)return;c=mContext(d,p,status);language.bindRegister();if(focusKey)d.querySelector('[data-field="'+focusKey+'"],[data-menu-key="'+focusKey+'"]')?.focus({preventScroll:true});return d;
 }
 function lockDraft(c,panel,cancel){c.dirty=true;for(const e of c.d.querySelectorAll('button,select,input'))if(!panel.contains(e)&&!e.classList.contains('ds04-close'))e.disabled=true;const close=c.d.querySelector('.ds04-close');const ask=()=>{if(mLocked(c))return;let confirm=panel.querySelector('.m-discard');if(confirm)return;confirm=node('div',null,'m-discard m-editor');confirm.append(node('p',mt(44),'m-note'));const a=node('div',null,'m-actions');a.append(mbutton(mt(45),()=>confirm.remove()),mbutton(mt(46),()=>{c.dirty=false;c.d.close()},true));confirm.append(a);panel.append(confirm);};c.discard=ask;close.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();ask();},true);}
@@ -8781,8 +8781,8 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 /* CAL01: today is the persistent temporal anchor; selection is secondary. */
 :root{--calendar-selection:#e5e5e5}:root[data-theme=dark]{--calendar-selection:#414141}
 :is(#app,.schedule-dialog[data-st=month]) :is(.day-nav [data-day],.week-grid [data-day],.macro-day,.macro-mini)[data-r2-kind]:is([aria-pressed=true],[data-selected=true]) :is(.date-number,.macro-mini-num){background:var(--calendar-selection);color:var(--r2-fg);font-weight:500;outline:none}
-:is(#app,.schedule-dialog[data-st=month]) :is(.day-nav [data-day],.week-grid [data-day],.macro-day,.macro-mini)[data-r2-kind][data-r2-kind=rest]:is([aria-pressed=true],[data-selected=true]) :is(.date-number,.macro-mini-num){background:color-mix(in srgb,var(--r2-rest) 82%,var(--r2-primary));color:var(--r2-onRest);outline:none}
-:is(#app,.schedule-dialog[data-st=month]) :is(.day-nav [data-day],.week-grid [data-day],.macro-day,.macro-mini)[data-r2-kind][data-r2-holiday]:is([aria-pressed=true],[data-selected=true]):not([data-r2-kind=rest]) :is(.date-number,.macro-mini-num){color:var(--r2-date-ink)}
+:is(#app,.schedule-dialog[data-st=month]) :is(.day-nav [data-day],.week-grid [data-day],.macro-day,.macro-mini)[data-r2-kind][data-r2-kind=rest]:is([aria-pressed=true],[data-selected=true]) :is(.date-number,.macro-mini-num){background:color-mix(in srgb,var(--r2-rest) 82%,#000);color:var(--r2-onRest);outline:none}
+:is(#app,.schedule-dialog[data-st=month]) :is(.day-nav [data-day],.week-grid [data-day],.macro-day,.macro-mini)[data-r2-kind][data-r2-holiday]:is([aria-pressed=true],[data-selected=true]):not([data-r2-kind=rest]):where(:not([aria-current=date],[data-today=true])) :is(.date-number,.macro-mini-num){color:var(--r2-holidayPlain)}
 :is(#app,.schedule-dialog[data-st=month]) :is(.day-nav [data-day],.week-grid [data-day],.macro-day,.macro-mini)[data-r2-kind]:is([aria-current=date],[data-today=true]) :is(.date-number,.macro-mini-num),:is(#app,.schedule-dialog[data-st=month]) :is(.day-nav [data-day],.week-grid [data-day],.macro-day,.macro-mini)[data-r2-kind]:is([aria-current=date],[data-today=true]):is([aria-pressed=true],[data-selected=true]) :is(.date-number,.macro-mini-num){background:var(--r2-primary);color:var(--r2-onPrimary);font-weight:500;outline:none}
 /* Keep existing event/extra indicator when the date surface is occupied. */
 :is(#app,.schedule-dialog[data-st=month]) :is(.day-nav [data-day],.week-grid [data-day],.macro-day,.macro-mini)[data-r2-kind]:is([data-r2-kind=event],[data-r2-kind=extra]):is([aria-pressed=true],[data-selected=true],[aria-current=date],[data-today=true]) :is(.date-number,.macro-mini-num){position:relative}
@@ -8790,10 +8790,11 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 :is(#app,.schedule-dialog[data-st=month]) :is(.day-nav [data-day],.week-grid [data-day],.macro-day,.macro-mini)[data-r2-kind][data-r2-holiday]:is([aria-current=date],[data-today=true]) :is(.date-number,.macro-mini-num){box-shadow:inset 0 0 0 2px var(--r2-holidayPlain)}
 /* Existing list fallback: same hierarchy and semantic surfaces. */
 .schedule-dialog[data-st=month] .macro-month.macro-list .macro-day[aria-pressed=true] .abbr{background:var(--calendar-selection);color:var(--r2-fg);font-weight:500;outline:none;border-radius:var(--r2-pill);padding-inline:.5em}
-.schedule-dialog[data-st=month] .macro-month.macro-list .macro-day[aria-pressed=true]:is([data-r2-kind=rest],[data-r2-kind=extra],[data-r2-kind=event]) .abbr{background:color-mix(in srgb,var(--r2-date-bg) 82%,var(--r2-primary));color:var(--r2-date-ink)}
-.schedule-dialog[data-st=month] .macro-month.macro-list .macro-day[aria-pressed=true][data-r2-holiday]:not([data-r2-kind=rest]) .abbr{color:var(--r2-date-ink)}
+.schedule-dialog[data-st=month] .macro-month.macro-list .macro-day[aria-pressed=true]:is([data-r2-kind=rest],[data-r2-kind=extra],[data-r2-kind=event]) .abbr{background:color-mix(in srgb,var(--r2-date-bg) 82%,#000);color:var(--r2-date-ink)}
+.schedule-dialog[data-st=month] .macro-month.macro-list .macro-day[aria-pressed=true][data-r2-holiday]:not([data-r2-kind=rest]):where(:not([aria-current=date],[data-r2-kind=extra])) .abbr{color:var(--r2-holidayPlain)}
 .schedule-dialog[data-st=month] .macro-month.macro-list .macro-day[aria-current=date] .abbr,.schedule-dialog[data-st=month] .macro-month.macro-list .macro-day[aria-current=date][aria-pressed=true] .abbr{background:var(--r2-primary);color:var(--r2-onPrimary);font-weight:500;outline:none;border-radius:var(--r2-pill);padding-inline:.5em}
 .schedule-dialog[data-st=month] .macro-month.macro-list .macro-day[aria-current=date][data-r2-holiday] .abbr{box-shadow:inset 0 0 0 2px var(--r2-holidayPlain)}
+.schedule-dialog[data-st=month] .macro-month.macro-list .macro-day[aria-pressed=true][data-r2-holiday][data-r2-kind=extra]:not([aria-current=date]) .abbr{box-shadow:inset 0 0 0 2px var(--r2-holidayPlain)}
 @media(forced-colors:active){
  :is(#app,.schedule-dialog[data-st=month]) :is(.day-nav [data-day],.week-grid [data-day],.macro-day,.macro-mini)[data-r2-kind]:is([aria-pressed=true],[data-selected=true]) :is(.date-number,.macro-mini-num){outline:1px solid CanvasText;outline-offset:-1px;background:Canvas;color:CanvasText}
  :is(#app,.schedule-dialog[data-st=month]) :is(.day-nav [data-day],.week-grid [data-day],.macro-day,.macro-mini)[data-r2-kind]:is([aria-current=date],[data-today=true]) :is(.date-number,.macro-mini-num),:is(#app,.schedule-dialog[data-st=month]) :is(.day-nav [data-day],.week-grid [data-day],.macro-day,.macro-mini)[data-r2-kind]:is([aria-current=date],[data-today=true]):is([aria-pressed=true],[data-selected=true]) :is(.date-number,.macro-mini-num){outline:2px solid Highlight;outline-offset:-2px;background:Highlight;color:HighlightText}
