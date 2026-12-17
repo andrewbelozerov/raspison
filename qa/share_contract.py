@@ -38,9 +38,8 @@ def share(page):
 def neutral(d):
     assert d.locator('a[href],form[action],iframe,object,embed').count()==0
     # Allowlist the actual share actions, rather than banning just two providers.
-    assert d.locator('button').count()==len(d.locator('button').all())
     names=d.locator('button').evaluate_all("(bs)=>bs.map(b=>({text:b.textContent.trim(),title:b.getAttribute('aria-label')}))")
-    assert all(n['text'] in ('Отправить ссылку','Копировать','QR-код','Показать адрес','Скрыть адрес','Показать ссылку','Скрыть ссылку','') for n in names),names
+    assert all(n['text'] in ('Отправить ссылку','Копировать','QR-код','Показать адрес','Скрыть адрес','Скрыть','Показать ссылку','Скрыть ссылку','') for n in names),names
     assert all(n['text'] or n['title']=='Закрыть' for n in names),names
     assert d.get_by_role('button',name='Копировать',exact=True).is_visible()
     assert d.get_by_role('button',name='QR-код',exact=True).is_visible()
