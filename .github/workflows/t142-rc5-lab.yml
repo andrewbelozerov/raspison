@@ -1,0 +1,102 @@
+name: RC5 menu laboratory P01-P03
+on:
+  push:
+    branches: [t142-menu-polish-rc5]
+    paths: ['.github/workflows/t142-rc5-lab.yml']
+permissions:
+  contents: read
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b1a697313c037a640abb61611db1df52b8f59e07
+          path: before
+      - uses: actions/checkout@v4
+        with:
+          ref: da7647c2331e38a21f0e27ecf4451e448de2d03f
+          path: after
+      - name: Install Chromium
+        run: |
+          pip install playwright pillow
+          python -m playwright install --with-deps chromium
+      - name: Execute browser experiments
+        run: |
+          mkdir -p evidence
+          git -C before rev-parse HEAD > evidence/before-commit.txt
+          git -C after rev-parse HEAD > evidence/after-commit.txt
+          python -m http.server 8765 --bind 127.0.0.1 >/tmp/rc5-http.log 2>&1 &
+          cat >/tmp/lab.py <<'PY'
+          import json,pathlib,traceback
+          from playwright.sync_api import sync_playwright
+          from PIL import Image,ImageDraw,ImageFont
+          out=pathlib.Path('evidence')
+          results=[]
+          with sync_playwright() as p:
+            browser=p.chromium.launch()
+            for version in ('before','after'):
+              for theme in ('light','dark'):
+                for role in ('parent','student'):
+                  ctx=browser.new_context(viewport={'width':390,'height':1100},device_scale_factor=1,is_mobile=True,has_touch=True,color_scheme=theme,locale='ru-RU',timezone_id='Asia/Tbilisi')
+                  ctx.add_init_script("localStorage.setItem('raspison.school.install.seen.v1','1')")
+                  page=ctx.new_page()
+                  page.set_default_timeout(6000)
+                  errs=[]
+                  page.on('pageerror',lambda e: errs.append(str(e)))
+                  try:
+                    page.goto(f'http://127.0.0.1:8765/{version}/index.html',wait_until='domcontentloaded')
+                    page.wait_for_function('!!window.App')
+                    intro=page.locator('[data-menu04=intro]')
+                    intro.wait_for()
+                    intro.locator('[data-field=role]').select_option(role)
+                    intro.locator('[data-field=duration]').select_option('30')
+                    intro.get_by_role('button',name='К расписанию',exact=True).click()
+                    intro.wait_for(state='hidden')
+                    cases=[('RC4','A','base')] if version=='before' else [('A','A','base'),('B','B','base'),('C','C','base'),('C-compact','C','compact'),('C-airy','C','airy')]
+                    for variant,select,rhythm in cases:
+                      key=f'{role}-{theme}-{variant}'
+                      page.evaluate("([a,b])=>{document.documentElement.dataset.rc5Select=a;document.documentElement.dataset.rc5Rhythm=b}",[select,rhythm])
+                      page.locator('[data-action=settings]').click()
+                      d=page.locator('[data-menu04=root]')
+                      d.wait_for()
+                      page.wait_for_timeout(200)
+                      m=page.evaluate("""()=>{const d=document.querySelector('[data-menu04=root]'),a=document.activeElement,rect=e=>{const b=e.getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height}},cs=e=>{const c=getComputedStyle(e);return {font:c.fontSize,weight:c.fontWeight,line:c.lineHeight,color:c.color,bg:c.backgroundColor,border:c.borderColor,gap:c.gap,outline:c.outlineStyle,outlineWidth:c.outlineWidth}};return {focus:a.className,focusVisible:a.matches(':focus-visible'),dialog:rect(d),scrollHeight:d.scrollHeight,clientHeight:d.clientHeight,head:rect(d.querySelector('.ed-head')),headText:d.querySelector('.ed-head').innerText,close:rect(d.querySelector('.ds04-close')),closeStyle:cs(d.querySelector('.ds04-close')),label:cs(d.querySelector('.m-row-label')),sectionLabel:cs(d.querySelector('.m-label')),rows:[...d.querySelectorAll('.m-row,.m-link')].map(e=>({text:e.innerText,rect:rect(e),style:cs(e)})),choices:[...d.querySelectorAll('.m-choice')].map(e=>{const s=e.querySelector('select'),v=e.querySelector('.m-choice-preview'),display=getComputedStyle(s).opacity==='0'?v:s;return {value:s.value,rect:rect(e),style:cs(display)}})}}""")
+                      page.screenshot(path=str(out/f'{key}.png'),animations='disabled')
+                      page.keyboard.press('Tab')
+                      m['tabFocus']=page.evaluate("document.activeElement.className")
+                      m['tabVisible']=page.evaluate("document.activeElement.matches(':focus-visible')")
+                      m['tabOutline']=page.evaluate("getComputedStyle(document.activeElement).outlineStyle")
+                      page.keyboard.press('Escape')
+                      d.wait_for(state='hidden')
+                      m['restored']=page.evaluate("document.activeElement?.dataset?.action")
+                      m['key']=key;m['errors']=list(errs)
+                      results.append(m)
+                      print(json.dumps({k:m[k] for k in ('key','focus','focusVisible','headText','tabFocus','tabVisible','restored','scrollHeight','clientHeight','errors')},ensure_ascii=False),flush=True)
+                  except Exception as e:
+                    results.append({'key':f'{version}-{theme}-{role}','error':str(e),'trace':traceback.format_exc(),'errors':errs})
+                    print(results[-1],flush=True)
+                  finally: ctx.close()
+            browser.close()
+          (out/'metrics.json').write_text(json.dumps(results,ensure_ascii=False,indent=2))
+          font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',17)
+          for role in ('parent','student'):
+            for theme in ('light','dark'):
+              for group,variants in [('select',['RC4','A','B','C']),('rhythm',['C','C-compact','C-airy'])]:
+                paths=[out/f'{role}-{theme}-{v}.png' for v in variants]
+                if not all(x.exists() for x in paths):continue
+                canvas=Image.new('RGB',(len(paths)*410,1140),'#e8e8e8')
+                draw=ImageDraw.Draw(canvas)
+                for i,(path,v) in enumerate(zip(paths,variants)):
+                  canvas.paste(Image.open(path).convert('RGB'),(i*410+10,30));draw.text((i*410+10,6),v,fill='#222222',font=font)
+                canvas.save(out/f'{role}-{theme}-{group}-comparison.png')
+          print('CASES',len(results),'ERRORS',sum('error' in r or bool(r.get('errors')) for r in results))
+          PY
+          python /tmp/lab.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: t142-rc5-lab-evidence
+          path: evidence/
+          retention-days: 7
