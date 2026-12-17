@@ -4123,6 +4123,13 @@ class Install extends HTMLElement{
  .tabs{display:flex;border-radius:30px;padding:2px;background:var(--soft)}
  ol{padding:0;margin:14px 0 20px;list-style:none;display:grid;gap:14px}li{display:flex;align-items:center;min-height:32px;gap:12px}svg{flex:none;width:24px;height:24px;color:var(--mut)}code{display:block;user-select:all;margin:14px 0;font:inherit}
  :host([manual]) ol{margin:20px 0;gap:16px}:host([manual]) li{min-height:48px;font-size:1.125rem;line-height:1.35}:host([manual]) svg{width:32px;height:32px;color:inherit}
+ /* P06 first-contact installation: preserve platform glyphs and all type rules. */
+ :host(:not([manual])){--ink:var(--r2-fg);--paper:var(--r2-bg);--mut:var(--r2-muted);--soft:var(--r2-soft);--line:var(--r2-line)}
+ :host(:not([manual])) header{margin-bottom:20px}
+ :host(:not([manual])) ol{margin:12px 0 16px;gap:8px}
+ :host(:not([manual])) li{min-height:44px;gap:12px}
+ :host(:not([manual])) ::slotted(button[slot=tabs]){box-shadow:none!important}
+ :host(:not([manual])) ::slotted(button:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
  details{margin-top:24px}summary{cursor:pointer;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px}summary::-webkit-details-marker{display:none}summary:after{content:'';width:10px;height:10px;margin-right:7px;border:solid var(--mut);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}details[open] summary:after{transform:rotate(225deg)}
  </style>`+(manual?(ios&&warning?'<p class="note">'+warning+'</p>':''):'<main><header><img alt="" src="'+icon+'"><h1>'+title+'</h1><p>'+sub+'</p></header><h2>'+a[0]+'</h2>')+
  (other?'<p class="external"></p><code></code><slot name="copy"></slot>':(manual?'':'<div class="tabs" role="group" aria-label="Устройство"><slot name="tabs"></slot></div>')+'<ol aria-live="polite"></ol>')+
@@ -4340,6 +4347,44 @@ body dialog.schedule-dialog.ds04-dialog[open][data-menu04=root] :is(.ed-body,.ds
 }
 @media(forced-colors:none) and (hover:hover){
 .schedule-dialog.ds04-dialog.menu04-surface[data-menu04=root] .m-choice:hover :is(.m-select,.m-choice-preview){background-color:var(--m-layer)}
+}
+</style>
+<style id="t142-rc5-p06">
+/* P06: dependent surfaces only. Existing typography, controls and state machine retained. */
+.schedule-dialog.ds04-dialog.menu04-surface:is([data-menu04=share],[data-menu04=install]) .ed-head{gap:8px;margin-block-end:8px}
+.schedule-dialog.ds04-dialog.menu04-surface:is([data-menu04=share],[data-menu04=install]) .ed-head .ed-icon{width:44px;height:44px;min-width:44px;min-height:44px;padding:10px}
+.schedule-dialog.ds04-dialog.menu04-surface:is([data-menu04=share],[data-menu04=install]) .ed-head h2{min-width:0;overflow-wrap:anywhere}
+.schedule-dialog.ds04-dialog.menu04-surface:is([data-menu04=share],[data-menu04=install]) .ed-body{gap:12px}
+.schedule-dialog.ds04-dialog.menu04-surface[data-menu04=share] .m-actions{gap:8px}
+.schedule-dialog.ds04-dialog.menu04-surface[data-menu04=share] .m-actions>.m-button{flex:1 1 max-content;min-width:min(100%,112px);padding-inline:8px;gap:6px;overflow-wrap:normal;word-break:normal}
+.schedule-dialog.ds04-dialog.menu04-surface[data-menu04=share] .m-address-toggle{min-height:44px}
+.schedule-dialog.ds04-dialog.menu04-surface[data-menu04=share] .m-address{padding:4px 8px}
+.schedule-dialog.ds04-dialog.menu04-surface[data-menu04=install] .ds04-step{gap:12px;padding-block:4px}
+.schedule-dialog.ds04-dialog.menu04-surface[data-menu04=install] details{padding-block-start:4px;border-top:1px solid var(--r2-divider)}
+.schedule-dialog.ds04-dialog.menu04-surface[data-menu04=intro] .m-intro-form{gap:8px}
+.schedule-dialog.ds04-dialog.menu04-surface[data-menu04=intro] .m-row-label{gap:12px}
+.schedule-dialog.ds04-dialog.menu04-surface[data-menu04=intro] .m-intro-hooks{gap:8px;padding-top:4px}
+.schedule-dialog.ds04-dialog.menu04-surface[data-menu04=intro] .m-intro-hooks>div{gap:12px}
+.schedule-dialog.ds04-dialog.menu04-surface:is([data-menu04=root],[data-menu04=intro]) .m-editor{gap:8px;padding:12px;border-radius:12px}
+.schedule-dialog.ds04-dialog.menu04-surface:is([data-menu04=root],[data-menu04=intro]) .m-editor .m-actions{gap:8px}
+.schedule-dialog.ds04-dialog.menu04-surface:is([data-menu04=root],[data-menu04=intro]) .m-editor .m-actions>.m-button{padding-inline:10px;overflow-wrap:normal;word-break:normal;flex:1 1 max-content;min-width:min(100%,96px)}
+.schedule-dialog.ds04-dialog.menu04-surface:is([data-menu04=root],[data-menu04=intro]) .m-editor .m-inputline{gap:12px}
+.schedule-dialog.ds04-dialog.menu04-surface:is([data-menu04=root],[data-menu04=intro]) .m-editor input.m-input{border-radius:var(--ctl-field)}
+.schedule-dialog.ds04-dialog.menu04-surface:is([data-menu04=root],[data-menu04=intro]) .m-editor .m-discard{padding:12px 0 0;border-radius:0;border-top:1px solid var(--r2-divider);background:transparent}
+.schedule-dialog.ds04-dialog.menu04-surface:is([data-menu04=root],[data-menu04=intro]) .m-failure:not([hidden]){gap:8px;padding:12px;border-radius:12px}
+@media(forced-colors:none){
+.schedule-dialog.ds04-dialog.menu04-surface[data-menu04=share] .m-actions>.m-button:not(.m-primary){background-color:var(--m-layer);border-color:transparent}
+.schedule-dialog.ds04-dialog.menu04-surface[data-menu04=intro] .m-choice :is(.m-select,.m-choice-preview){border-color:transparent;background-color:transparent;color:var(--m-muted)}
+.schedule-dialog.ds04-dialog.menu04-surface[data-menu04=intro] .m-choice .m-select{text-align-last:end}
+.schedule-dialog.ds04-dialog.menu04-surface[data-menu04=intro] .m-choice .m-choice-preview{text-align:end}
+.schedule-dialog.ds04-dialog.menu04-surface[data-menu04=intro] .m-choice:active :is(.m-select,.m-choice-preview){background-color:var(--m-layer)}
+.schedule-dialog.ds04-dialog.menu04-surface:is([data-menu04=root],[data-menu04=intro]) .m-editor .m-actions>.m-button:not(.m-primary){background:var(--m-bg);border-color:transparent}
+.schedule-dialog.ds04-dialog.menu04-surface:is([data-menu04=root],[data-menu04=intro]) .m-failure:not([hidden]){background:var(--m-layer)}
+}
+@media(forced-colors:none) and (hover:hover){
+.schedule-dialog.ds04-dialog.menu04-surface[data-menu04=intro] .m-choice:hover :is(.m-select,.m-choice-preview){background-color:var(--m-layer)}
+.schedule-dialog.ds04-dialog.menu04-surface[data-menu04=share] .m-actions>.m-button:not(.m-primary):hover{background-color:var(--m-feedback-hover)}
+.schedule-dialog.ds04-dialog.menu04-surface:is([data-menu04=root],[data-menu04=intro]) .m-editor .m-actions>.m-button:not(.m-primary):hover{background-color:var(--m-feedback-hover)}
 }
 </style>
 </head>
