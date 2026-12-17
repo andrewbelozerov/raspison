@@ -4289,6 +4289,11 @@ body dialog.schedule-dialog.ds04-dialog[open]:is([data-menu04="t142-about"],[dat
 .menu04-surface .t142-muted,.menu04-surface .t142-sources .t142-link{font-size:var(--t142-type-meta);line-height:var(--t142-leading-meta)}
 .menu04-surface .t142-contact-row{min-height:var(--m-target)}
 .menu04-surface .t142-copy{min-width:var(--m-target);min-height:var(--m-target)}
+/* Keep the back/close controls inside the shared dialog padding; wrap long topic names. */
+body dialog.schedule-dialog.ds04-dialog[open]:is([data-menu04="t142-about"],[data-menu04="t142-contacts"]) .ed-head button,
+body dialog.schedule-dialog.ds04-dialog[open]:is([data-menu04="t142-about"],[data-menu04="t142-contacts"]) .ed-head button:first-child{margin:0!important}
+.menu04-surface .t142-heading{grid-template-columns:minmax(0,1fr)}
+.menu04-surface .t142-title{overflow-wrap:anywhere;min-width:0}
 </style>
 </head>
 <body>
