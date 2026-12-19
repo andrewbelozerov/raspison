@@ -1,0 +1,287 @@
+name: CINEMA01 Chrome Android candidate QA
+on:
+  push:
+    branches: [qa-event01-rc14]
+    paths: ['.github/workflows/qa-cinema01.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 39b19822be53c2a01bc19450b44d263115d6c5f6
+      - name: Recreate exact candidate
+        shell: bash
+        run: |
+          mkdir -p /tmp/cinemaqa/event-context/out/public /tmp/cinemaqa/cinema01/out/public /tmp/cinemaqa/evidence/cinema01 /tmp/cinemaqa/tools
+          cp index.html /tmp/cinemaqa/event-context/out/public/
+          cp -r icons /tmp/cinemaqa/event-context/out/public/
+          cp -r icons /tmp/cinemaqa/cinema01/out/public/
+          cat > /tmp/cinemaqa/cinema01/component.js <<'CINEMA_EOF'
+          // CINEMA01: optional, offline, explanatory diagrams. No install calls or persisted state.
+          (()=>{
+            const labels={
+              ru:{watch:'Посмотреть',watchLabel:'Посмотреть инструкцию по установке в Chrome',title:'Установка в Chrome',close:'Закрыть',pause:'Пауза',play:'Продолжить',step:'Шаг',menu:'Меню Chrome',menuHint:'Нажми три точки рядом с адресной строкой.',entry:'Установить и создать ярлык',entryHint:'В некоторых версиях: «Добавить на главный экран» или «Установить приложение».',install:'Установить',shortcut:'Создать ярлык',choiceHint:'Выбери именно установку приложения, не ярлык.',launch:'Открой Расписон',launchHint:'Нажми новую иконку. Приложение должно открыться без адресной строки браузера.'},
+              uk:{watch:'Переглянути',watchLabel:'Переглянути інструкцію зі встановлення в Chrome',title:'Встановлення в Chrome',close:'Закрити',pause:'Пауза',play:'Продовжити',step:'Крок',menu:'Меню Chrome',menuHint:'Натисни три крапки біля адресного рядка.',entry:'Установити й створити ярлик',entryHint:'У деяких версіях: «Додати на головний екран» або «Установити додаток».',install:'Установити',shortcut:'Створити ярлик',choiceHint:'Обери саме встановлення застосунку, а не ярлик.',launch:'Відкрий Расписон',launchHint:'Натисни нову іконку. Застосунок має відкритися без адресного рядка браузера.'},
+              ka:{watch:'ნახვა',watchLabel:'Chrome-ში დაყენების ინსტრუქციის ნახვა',title:'Chrome-ში დაყენება',close:'დახურვა',pause:'შეჩერება',play:'გაგრძელება',step:'ნაბიჯი',menu:'Chrome-ის მენიუ',menuHint:'დააჭირე სამ წერტილს მისამართის ზოლთან.',entry:'დაყენება და მალსახმობის შექმნა',entryHint:'ზოგ ვერსიაში: „მთავარ ეკრანზე დამატება“ ან „აპის დაყენება“.',install:'დაყენება',shortcut:'მალსახმობის შექმნა',choiceHint:'აირჩიე აპის დაყენება და არა მალსახმობის შექმნა.',launch:'გახსენი Расписон',launchHint:'დააჭირე ახალ ხატულას. აპი ბრაუზერის მისამართის ზოლის გარეშე უნდა გაიხსნას.'}
+            };
+            const paths={
+              play:'<path d="m9 6 10 6-10 6Z"/>',
+              pause:'<path d="M9 5v14M15 5v14"/>',
+              x:'<path d="m6 6 12 12M18 6 6 18"/>',
+              menu:'<circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/>',
+              download:'<path d="M12 3v12m-5-5 5 5 5-5M5 17v4h14v-4"/>',
+              check:'<path d="m5 12 4 4 10-10"/>',
+              link:'<path d="M10 13a5 5 0 0 0 7 .5l3-3a5 5 0 0 0-7-7l-1.5 1.5m2.5 6a5 5 0 0 0-7-.5l-3 3a5 5 0 0 0 7 7l1.5-1.5"/>'
+            };
+            const svg=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+paths[k]+'</svg>';
+            const chromeAndroid=()=>/Android/i.test(navigator.userAgent)&&/Chrome\/\d+/i.test(navigator.userAgent)&&!/SamsungBrowser|Firefox|EdgA|OPR|YaBrowser|Yandex|UCBrowser|DuckDuckGo|Vivaldi|Brave|HuaweiBrowser|MiuiBrowser|HeyTapBrowser|FBAN|FBAV|Instagram|Telegram|WhatsApp|Line\/|; wv\)|MicroMessenger/i.test(navigator.userAgent)&&!window.Telegram?.WebApp?.initData;
+            class InstallCinema extends HTMLElement{
+              connectedCallback(){
+                if(this.shadowRoot)return;
+                const a=labels[this.getAttribute('locale')]||labels.ru;
+                const root=this.attachShadow({mode:'open'});
+                root.innerHTML=`<style>
+                  :host{display:block;box-sizing:border-box;color:var(--r2-fg,#202123);font:inherit}
+                  :host([hidden]){display:none}
+                  *,*::before,*::after{box-sizing:border-box}
+                  button{font:inherit;color:inherit;border:0;cursor:pointer;background:transparent;min-height:44px;min-width:44px}
+                  button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+                  svg{width:20px;height:20px;flex:none}
+                  .watch{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:10px 14px;border:1px solid var(--r2-line,#d7d7d7);border-radius:24px;font-weight:500}
+                  dialog{position:fixed;inset:0;margin:auto;width:min(420px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 24px);padding:16px;overflow:auto;background:var(--r2-bg,#fff);color:var(--r2-fg,#202123);font:inherit;border:1px solid var(--r2-line,#d7d7d7);border-radius:24px}
+                  dialog::backdrop{background:rgba(0,0,0,.5)}
+                  .head{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+                  h2{font-size:1.125rem;font-weight:600;line-height:1.3;margin:0;flex:1;overflow-wrap:anywhere}
+                  .close{display:grid;place-items:center;border-radius:22px}
+                  .stage{display:grid;background:var(--r2-soft,#f3f3f3);border-radius:18px;padding:clamp(12px,4vw,20px);min-height:220px}
+                  .frame{grid-area:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;visibility:hidden;min-width:0;overflow-wrap:anywhere}
+                  .frame[data-active]{visibility:visible;animation:appear .22s ease-out}
+                  @keyframes appear{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+                  .symbol{width:66px;height:66px;display:grid;place-items:center;border:1px solid var(--r2-line,#d7d7d7);background:var(--r2-bg,#fff);border-radius:22px}
+                  .symbol svg{width:34px;height:34px}
+                  .frame img{width:66px;height:66px;border-radius:16px}
+                  .main{font-size:1.125rem;font-weight:600;line-height:1.3;margin:0}
+                  .hint{font-size:.9375rem;line-height:1.4;color:var(--r2-muted,#656565);margin:0}
+                  .choices{display:grid;gap:8px;width:100%}
+                  .choice{display:flex;align-items:center;gap:8px;padding:12px;border-radius:12px;text-align:start;font-size:1rem;line-height:1.3}
+                  .choice.correct{color:var(--r2-onPrimary,#fff);background:var(--r2-primary,#202123);font-weight:600}
+                  .choice.wrong{border:1px solid var(--r2-line,#d7d7d7);color:var(--r2-muted,#656565)}
+                  .control{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;margin-top:8px}
+                  .dots{display:flex;flex-wrap:wrap;justify-content:center}
+                  .dot{display:grid;place-items:center;padding:0}
+                  .dot span{width:8px;height:8px;border:1px solid currentColor;border-radius:50%;opacity:.55}
+                  .dot[aria-current=true] span{background:currentColor;opacity:1}
+                  .toggle{display:flex;gap:6px;align-items:center;justify-content:center;padding:4px 8px;border-radius:12px;font-size:.875rem}
+                  @media(prefers-reduced-motion:reduce){.frame[data-active]{animation:none}}
+                  @media(forced-colors:active){.choice.correct{background:Highlight;color:HighlightText}.dot[aria-current=true] span{background:Highlight}}
+                </style>
+                <button class="watch" type="button" aria-haspopup="dialog">${svg('play')}<span></span></button>
+                <dialog aria-labelledby="cinema-title"><div class="head"><h2 id="cinema-title"></h2><button type="button" class="close" autofocus>${svg('x')}</button></div>
+                <div class="stage">
+                  <section class="frame"><div class="symbol">${svg('menu')}</div><p class="main"></p><p class="hint"></p></section>
+                  <section class="frame"><div class="symbol">${svg('download')}</div><p class="main"></p><p class="hint"></p></section>
+                  <section class="frame"><div class="choices"><div class="choice correct">${svg('check')}<span></span></div><div class="choice wrong">${svg('link')}<span></span></div></div><p class="hint"></p></section>
+                  <section class="frame"><img src="./icons/icon-192-af8dab7ec4bf.png" alt=""><p class="main"></p><p class="hint"></p></section>
+                </div>
+                <div class="control"><div class="dots"></div><button class="toggle" type="button"></button></div></dialog>`;
+                const q=s=>root.querySelector(s),frames=[...root.querySelectorAll('.frame')],d=q('dialog'),watch=q('.watch'),toggle=q('.toggle');
+                watch.querySelector('span').textContent=a.watch;watch.setAttribute('aria-label',a.watchLabel);
+                q('h2').textContent=a.title;q('.close').setAttribute('aria-label',a.close);
+                [[a.menu,a.menuHint],[a.entry,a.entryHint],[null,a.choiceHint],[a.launch,a.launchHint]].forEach(([head,hint],i)=>{if(head)frames[i].querySelector('.main').textContent=head;frames[i].querySelector('.hint').textContent=hint});
+                q('.choice.correct span').textContent=a.install;q('.choice.wrong span').textContent=a.shortcut;
+                let i=0,timer=null,playing=false;
+                const motion=matchMedia('(prefers-reduced-motion: reduce)');
+                const clear=()=>{if(timer!==null){clearTimeout(timer);timer=null}};
+                const dots=frames.map((_,idx)=>{const b=document.createElement('button');b.type='button';b.className='dot';b.innerHTML='<span aria-hidden="true"></span>';b.setAttribute('aria-label',a.step+' '+(idx+1));b.onclick=()=>{playing=false;i=idx;render()};q('.dots').append(b);return b});
+                const render=()=>{
+                  clear();
+                  frames.forEach((f,n)=>{f.toggleAttribute('data-active',n===i);f.setAttribute('aria-hidden',String(n!==i));dots[n].setAttribute('aria-current',String(n===i))});
+                  toggle.innerHTML=svg(playing?'pause':'play')+'<span></span>';toggle.querySelector('span').textContent=playing?a.pause:a.play;
+                  if(playing&&d.open&&this.isConnected&&!document.hidden)timer=setTimeout(()=>{i=(i+1)%frames.length;render()},3000);
+                };
+                const onVisibility=()=>render();
+                const onMotion=()=>{if(motion.matches){playing=false;render()}};
+                watch.onclick=()=>{if(d.open)return;i=0;playing=!motion.matches;d.showModal();document.addEventListener('visibilitychange',onVisibility);motion.addEventListener?.('change',onMotion);render()};
+                toggle.onclick=()=>{playing=!playing;render()};
+                const stop=()=>{playing=false;clear();document.removeEventListener('visibilitychange',onVisibility);motion.removeEventListener?.('change',onMotion)};
+                q('.close').onclick=()=>d.close();
+                d.addEventListener('close',()=>{stop();if(this.isConnected&&!this.hidden)watch.focus({preventScroll:true})});
+                this._cinemaStop=()=>{stop();if(d.open)d.close()};
+                render();
+              }
+              disconnectedCallback(){this._cinemaStop?.()}
+            }
+            customElements.define('r-install-cinema',InstallCinema);
+            window.RaspisonInstallCinema=Object.freeze({chromeAndroid,create(locale){const element=document.createElement('r-install-cinema');element.setAttribute('locale',locale);return element}});
+          })();
+          CINEMA_EOF
+          cat > /tmp/cinemaqa/tools/build_cinema01.py <<'CINEMA_EOF'
+          """CINEMA01: optional Chrome Android guide on exact RC1.4; no unrelated changes."""
+          from pathlib import Path
+          import hashlib,json,shutil,sys
+          ROOT=Path(__file__).resolve().parents[1]
+          BASE='NETWORK-N01-RELEASE01-RC1.4-EVENT01'
+          RELEASE='NETWORK-N01-RELEASE01-RC1.5-CINEMA01'
+          BASE_HASH='bda4c4558ab2316f07a52187b5a05a16823eadeb42f39f267a933c3e12d10668'
+          def sha(b):return hashlib.sha256(b).hexdigest()
+          def once(s,a,b):
+           assert s.count(a)==1,(a,s.count(a))
+           return s.replace(a,b,1)
+          def patch(raw):
+           assert sha(raw)==BASE_HASH,sha(raw)
+           s=raw.decode()
+           component=(ROOT/'cinema01/component.js').read_text()
+           # Inline component in existing delivery closure before any possible manual-help call.
+           s=once(s,'function manualHelp(back=null){',component+'\nfunction manualHelp(back=null){')
+           # Preserve original text and actions; append optional demonstration only in Chrome Android.
+           s=once(s,"if(paths[profile].length>1&&(profile.startsWith('ios')||profile.startsWith('android')))p.append(node('p',t('firstOpen')));","if(paths[profile].length>1&&(profile.startsWith('ios')||profile.startsWith('android')))p.append(node('p',t('firstOpen')));if(profile==='androidChrome'&&window.RaspisonInstallCinema.chromeAndroid())p.append(window.RaspisonInstallCinema.create(lang()));")
+           # First contact: retain existing page, steps and native prompt; insert only the optional button.
+           s=once(s,"'<slot name=\"go\"></slot><slot name=\"native\"></slot><p role=\"status\"></p>'","'<slot name=\"go\"></slot><slot name=\"native\"></slot><p role=\"status\"></p><slot name=\"cinema\"></slot>'")
+           s=once(s,"const status=root.querySelector('[role=status]');\n const tabs=other||manual?[]:","const status=root.querySelector('[role=status]');\n const cinema=!other&&window.RaspisonInstallCinema?.chromeAndroid()?window.RaspisonInstallCinema.create(l):null;if(cinema){cinema.slot='cinema';this.append(cinema)}\n const tabs=other||manual?[]:")
+           s=once(s,"tabs.forEach((b,i)=>{const on=apple===(i===1);","if(cinema)cinema.hidden=apple;\n tabs.forEach((b,i)=>{const on=apple===(i===1);")
+           assert s.count('content="'+BASE+'"')==2
+           s=s.replace('content="'+BASE+'"','content="'+RELEASE+'"')
+           s=once(s,'<span>REL01 RC1.4 EVENT01</span>','<span>REL01 RC1.5 CINEMA01</span>')
+           return s.encode()
+          def main():
+           base=ROOT/'event-context/out/public';target=ROOT/'cinema01/out/public';reader=ROOT/'cinema01/reader-overlay'
+           shutil.copytree(base,target,dirs_exist_ok=True);reader.mkdir(parents=True,exist_ok=True)
+           data=patch((base/'index.html').read_bytes());h=sha(data);(target/'index.html').write_bytes(data);p=target/'releases'/RELEASE/'payload.html';p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(data)
+           for src,dst in [(base,target),(ROOT/'event-context/reader-overlay',reader)]:
+            sw=(src/'sw.js').read_text();assert sw.count(BASE)==2 and sw.count(BASE_HASH)==1
+            (dst/'sw.js').write_text(sw.replace(BASE,RELEASE).replace(BASE_HASH,h));shutil.copy2(src/'manifest.webmanifest',dst/'manifest.webmanifest')
+           build={'base':BASE,'release':RELEASE,'base_sha256':BASE_HASH,'html_sha256':h,'reader_sw_sha256':sha((reader/'sw.js').read_bytes()),'teacher_sw_sha256':sha((target/'sw.js').read_bytes()),'publication':'HOLD'}
+           (ROOT/'cinema01/build.json').write_text(json.dumps(build,indent=2)+'\n')
+           print(json.dumps(build,indent=2))
+          if __name__=='__main__':main()
+          CINEMA_EOF
+          cat > /tmp/cinemaqa/tools/test_cinema01.py <<'CINEMA_EOF'
+          """Exact RC1.4 / CINEMA01 browser tests with isolated network, real local storage."""
+          from pathlib import Path
+          import json,sys,shutil,hashlib
+          from playwright.sync_api import sync_playwright,expect
+          ROOT=Path(__file__).resolve().parents[1];E=ROOT/'evidence/cinema01'
+          base=ROOT/'event-context/out/public';new=ROOT/'cinema01/out/public'
+          ORIGIN='https://andrewbelozerov.github.io/raspison/'
+          TEACHER='https://raspison-network-n01-lab.andrew-belozerov.workers.dev/'
+          ANDROID='Mozilla/5.0 (Linux; Android 16; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Mobile Safari/537.36'
+          YANDEX=ANDROID+' YaBrowser/25.12.0.0'
+          IOS='Mozilla/5.0 (iPhone; CPU iPhone OS 26_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1'
+          EMBED=ANDROID.replace('Android 16; Pixel 9','Android 16; Pixel 9; wv')+' Telegram'
+          results=[]
+          def ok(name,**x):
+           results.append({'test':name,'status':'PASS',**x});print('PASS',name,flush=True)
+           (E/'browser-results.json').write_text(json.dumps(results,indent=2,ensure_ascii=False))
+          
+          def mount(b,root=new,ua=ANDROID,theme='light',lang='ru',width=390,height=844,reduce='no-preference',standalone=False,teacher=False):
+           origin=TEACHER if teacher else ORIGIN
+           c=b.new_context(viewport={'width':width,'height':height},locale={'ru':'ru-RU','uk':'uk-UA','ka':'ka-GE'}[lang],user_agent=ua,timezone_id='Asia/Tbilisi',color_scheme=theme,device_scale_factor=1,is_mobile=True,has_touch=True,service_workers='block',reduced_motion=reduce)
+           c.add_init_script("window.SCHEDULE_CLOCK=()=>new Date('2026-12-19T12:00:00+04:00');window.promptCalls=0;"+("Object.defineProperty(navigator,'standalone',{value:true});" if standalone else ""))
+           def route(r):
+            u=r.request.url
+            if u==origin+'qa-seed':return r.fulfill(status=200,content_type='text/html',body='<title>QA</title>')
+            if u==origin:return r.fulfill(status=200,content_type='text/html',body=(root/'index.html').read_bytes())
+            if u.startswith(origin+'icons/'):
+             return r.fulfill(path=str(root/'icons'/u.split('/')[-1]),content_type='image/png')
+            if u.startswith(TEACHER+'api/session'):return r.fulfill(json={'teacher':teacher})
+            if u.startswith(TEACHER+'api/day?'):
+             from urllib.parse import urlsplit,parse_qs
+             date=parse_qs(urlsplit(u).query)['date'][0]
+             return r.fulfill(json={'date':date,'state':None},headers={'Access-Control-Allow-Origin':'*'})
+            return r.abort()
+           c.route('**/*',route)
+           p=c.new_page();p.set_default_timeout(5000);errs=[];p.on('pageerror',lambda e:errs.append(str(e)))
+           p.goto(origin+'qa-seed')
+           p.evaluate('''async ({theme,lang})=>new Promise((resolve,reject)=>{
+             const r=indexedDB.open('raspison.school-fork.personal.v2',5);
+             r.onerror=()=>reject(r.error);r.onupgradeneeded=()=>r.result.createObjectStore('document');
+             r.onsuccess=()=>{const db=r.result,tx=db.transaction('document','readwrite'),s=tx.objectStore('document');
+             const state={schemaVersion:5,scheduleVersions:[],dateOverrides:{},readiness:{},preferences:{departureTime:'12:45',locale:lang,theme,adultMode:true},bells:{},preparationMarks:{}};
+             s.put({rev:0,raw:JSON.stringify(state)},'school-schedule.school-fork.personal.v1');s.put(true,'menu04.departureConfirmed.v1');
+             tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>reject(tx.error)};
+           })''',{'theme':theme,'lang':lang})
+           p.goto(origin,wait_until='domcontentloaded')
+           p.wait_for_function('!!window.App&&!!document.querySelector("#app .schedule-content")')
+           if teacher:p.wait_for_function('RaspisonNetwork.isTeacher()')
+           p.wait_for_function('!document.querySelector("dialog[open]")')
+           return c,p,errs
+          def first(p):
+           p.evaluate('RaspisonDelivery.firstContact(true)')
+           d=p.locator('dialog[open] > m-install');expect(d).to_be_visible();return d
+          def manual(p):
+           p.evaluate('RaspisonDelivery.openMenu()')
+           d=p.locator('dialog[open][data-menu04=root]');expect(d).to_be_visible()
+           d.locator('[data-menu-key=install]').click()
+           d=p.locator('dialog[open][data-menu04=install]');expect(d).to_be_visible();return d
+          def guide(d):return d.locator('r-install-cinema')
+          def dialog(g):return g.locator('dialog')
+          def frame(g):return g.locator('.frame[data-active]')
+          def open_guide(g):
+           expect(g.locator('.watch')).to_be_visible();g.locator('.watch').click();expect(dialog(g)).to_be_visible()
+          def errors(e):assert not e,e
+          def geometry(g):
+           return g.evaluate('''e=>{let d=e.shadowRoot.querySelector('dialog'),s=e.shadowRoot.querySelector('.stage'),r=d.getBoundingClientRect();return {width:r.width,height:r.height,x:r.x,y:r.y,scroll:d.scrollHeight,client:d.clientHeight,stageOverflow:s.scrollWidth>s.clientWidth,window:innerWidth}}''')
+          def setprompt(p,outcome):
+           p.evaluate('''outcome=>{const e=new Event('beforeinstallprompt',{cancelable:true});e.prompt=()=>{window.promptCalls++;return Promise.resolve({outcome})};e.userChoice=Promise.resolve({outcome});dispatchEvent(e)}''',outcome)
+          with sync_playwright() as pw:
+           b=pw.chromium.launch(executable_path=shutil.which('chromium'),args=['--no-sandbox','--disable-dev-shm-usage'])
+           # First-contact original instructions, actions and geometry are retained.
+           c,p,e=mount(b,base);d=first(p);before=d.locator('ol').inner_text();go=d.locator('[slot=go]').inner_text();p.screenshot(path=str(E/'before-start.png'));errors(e);c.close()
+           c,p,e=mount(b);d=first(p);g=guide(d);assert d.locator('ol').inner_text()==before and d.locator('[slot=go]').inner_text()==go;assert not dialog(g).evaluate('e=>e.open');p.screenshot(path=str(E/'after-start.png'));ok('first-contact unchanged text/actions; one optional closed guide')
+           open_guide(g);p.screenshot(path=str(E/'cinema-step1.png'));assert 'Меню Chrome' in frame(g).inner_text();p.wait_for_timeout(3250);assert 'Установить и создать ярлык' in frame(g).inner_text();g.locator('.toggle').click();text=frame(g).inner_text();p.wait_for_timeout(3150);assert frame(g).inner_text()==text;ok('autoplay advances, pause stops')
+           for i in range(4):
+            g.locator('.dot').nth(i).click()
+            assert g.locator('.dot').nth(i).get_attribute('aria-current')=='true'
+            p.screenshot(path=str(E/f'cinema-step{i+1}.png'))
+           assert 'адресной строки' in frame(g).inner_text();ok('all four steps, manual navigation and independent app criterion')
+           assert p.evaluate('promptCalls')==0;assert p.evaluate("localStorage.getItem('raspison.school.install.seen.v1')") is None
+           g.locator('.close').click();expect(dialog(g)).not_to_be_visible();expect(d).to_be_visible();assert p.evaluate('document.activeElement.tagName')=='R-INSTALL-CINEMA';ok('close only cinema, focus restored, no install or storage write')
+           d.locator('[slot=tabs]').nth(1).click();expect(g).not_to_be_visible();d.locator('[slot=tabs]').nth(0).click();expect(g).to_be_visible();ok('Android tab only')
+           setprompt(p,'dismissed');expect(d.locator('[slot=native]')).to_be_visible();d.locator('[slot=native]').click();assert p.evaluate('promptCalls')==1;expect(d).to_be_visible();errors(e);ok('native install prompt remains real primary path (stub); cancellation unchanged');c.close()
+           # Existing menu help: guide available; native direct route still bypasses it.
+           c,p,e=mount(b);d=manual(p);g=guide(d);open_guide(g);p.keyboard.press('Escape');expect(dialog(g)).not_to_be_visible();expect(d).to_be_visible();ok('menu help and Escape restore parent');errors(e);c.close()
+           for ua,name in [(YANDEX,'Yandex'),(IOS,'iOS'),(EMBED,'embedded')]:
+            c,p,e=mount(b,ua=ua);d=first(p);assert guide(d).count()==0;ok(name+' first-contact unchanged; no Chrome guide');errors(e);c.close()
+           c,p,e=mount(b,standalone=True);p.evaluate('RaspisonDelivery.firstContact(true)');assert p.locator('dialog[open] > m-install').count()==0;ok('standalone bypasses installation page');errors(e);c.close()
+           for lang,theme,width,scale in [('ru','dark',390,100),('ka','light',320,200),('uk','dark',320,200)]:
+            c,p,e=mount(b,theme=theme,lang=lang,width=width,reduce='reduce');d=first(p);g=guide(d);p.evaluate('(n)=>document.documentElement.style.fontSize=n+"px"',32 if scale==200 else 16);open_guide(g)
+            assert g.locator('.dot').nth(0).get_attribute('aria-current')=='true';assert not g.evaluate("e=>e.shadowRoot.querySelector('.frame[data-active]').getAnimations().length")
+            g.locator('.dot').nth(2).click();geo=geometry(g);assert not geo['stageOverflow'] and geo['width']<=geo['window'],geo
+            p.screenshot(path=str(E/f'{lang}-{theme}-{width}-{scale}.png'));ok(f'{lang} {theme} {width}px {scale}% reduced motion layout',geometry=geo);errors(e);c.close()
+           b.close()
+          CINEMA_EOF
+          cd /tmp/cinemaqa
+          python3 - <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0,'tools')
+          import build_cinema01
+          data=build_cinema01.patch(Path('event-context/out/public/index.html').read_bytes())
+          assert build_cinema01.sha(data)=='e4b1776de0b0eb8c17878182e58ac4ecc4619169de20d1fb256ae6a7e5fa94ae'
+          Path('cinema01/out/public/index.html').write_bytes(data)
+          PY
+      - name: Browser QA
+        shell: bash
+        run: |
+          python3 -m pip install --quiet playwright
+          sed -i "s/shutil.which('chromium')/shutil.which('google-chrome') or shutil.which('chromium')/" /tmp/cinemaqa/tools/test_cinema01.py
+          python3 /tmp/cinemaqa/tools/test_cinema01.py
+      - name: Evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cinema01-evidence
+          path: /tmp/cinemaqa/evidence/cinema01
+      - name: Return evidence via log
+        if: always()
+        shell: bash
+        run: |
+          cd /tmp/cinemaqa/evidence/cinema01
+          tar czf /tmp/evidence.tgz .
+          echo CINEMA_EVIDENCE_BEGIN
+          base64 -w 120 /tmp/evidence.tgz
+          echo CINEMA_EVIDENCE_END
