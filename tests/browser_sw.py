@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 from threading import Thread
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from functools import partial
-import shutil, json, hashlib, re
+import shutil, json, hashlib, re, time
 from playwright.sync_api import sync_playwright
 
 P=Path(__file__).resolve().parents[1]
@@ -52,18 +52,25 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
     assert p.evaluate(STATUS)=={'release':BASE,'ready':True};ok('new release waits without replacing active baseline')
     caches=p.evaluate('caches.keys()');assert any(BASE in x for x in caches) and any(NEW in x for x in caches)
     p.close()
-    # No old controller remains; browser activates the waiting release, not skipWaiting.
-    c.set_offline(True)
-    p=c.new_page()
-    # Activation and cleanup are asynchronous; retry offline navigation, never use a live response.
-    for _ in range(8):
+    # Allow browser's asynchronous client removal and natural waiting-worker activation.
+    # No skipWaiting, unregister, stopping workers or artificial cache changes.
+    time.sleep(2)
+    for attempt in range(5):
+        p=c.new_page()
         try:
-            resp=p.goto(url,wait_until='domcontentloaded',timeout=10000)
-            p.wait_for_function('!!navigator.serviceWorker.controller',timeout=5000)
-            if p.evaluate(STATUS)=={'release':NEW,'ready':True}:break
-        except Exception: pass
-        p.wait_for_timeout(400)
-    else:raise AssertionError('new controller not active offline')
+            resp=p.goto(url,wait_until='domcontentloaded',timeout=15000)
+            p.wait_for_function('!!navigator.serviceWorker.controller',timeout=10000)
+            status=p.evaluate(STATUS)
+            print('activation probe',attempt,status,'from_sw',resp.from_service_worker,flush=True)
+            if status=={'release':NEW,'ready':True}:break
+        except Exception as exc: print('activation probe exception',attempt,repr(exc),flush=True)
+        p.close();time.sleep(2)
+    else:raise AssertionError('new controller not active after closing all app clients')
+    ok('browser naturally activates the new release after old client closes')
+    c.set_offline(True)
+    resp=p.reload(wait_until='domcontentloaded',timeout=15000)
+    p.wait_for_function('!!navigator.serviceWorker.controller',timeout=10000)
+    assert p.evaluate(STATUS)=={'release':NEW,'ready':True}
     assert resp.from_service_worker
     assert hashlib.sha256(resp.body()).hexdigest()==INFO['html_sha256']
     assert p.evaluate('typeof MatthewP2ReF')=='object';ok('candidate starts offline from exact verified cached HTML')
