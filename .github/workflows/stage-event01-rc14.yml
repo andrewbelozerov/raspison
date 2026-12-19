@@ -1,0 +1,116 @@
+name: Stage exact RC1.4 publication commit
+on:
+  push:
+    branches: [qa-event01-rc14]
+    paths: ['.github/workflows/stage-event01-rc14.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: f97fed7cee077b4dffd8eb67c4a553e0c73e033f
+      - name: Verify live RC1.3 and retained Worker-only payload
+        run: |
+          python3 - <<'PY'
+          import urllib.request,hashlib,base64,json
+          specs=[('reader','https://andrewbelozerov.github.io/raspison/','7d997b10f541bd0ae9bb57df926af9ab825375320ec8e9d1f93fc5f3e3f0ab75'),('teacher','https://raspison-network-n01-lab.andrew-belozerov.workers.dev/','b3689269e3589d3154b1d55b0ad953159197fe8e36ac583081a5abfd4bf4e2aa')]
+          def check(base,path,h):
+              with urllib.request.urlopen(urllib.request.Request(base+path+'?event01pre=1',headers={'Cache-Control':'no-cache'}),timeout=20) as r:
+                  b=r.read();assert r.status==200 and hashlib.sha256(b).hexdigest()==h
+                  print('PRE',json.dumps({'path':path,'sha256':h,'size':len(b),'sha256base64ext':hashlib.sha256(base64.b64encode(b)+path.split('.')[-1].encode()).hexdigest()[:32]}),flush=True)
+          for role,base,sw in specs:
+              check(base,'index.html','6fb166a65b8ce8c0fcb9abdeff371397951adcc1306a796c0386afe3d0d5ccea');check(base,'sw.js',sw)
+              if role=='teacher':check(base,'releases/NETWORK-N01-RC2-UX02/payload.html','68a56eb0ce23abcab32317fd84c6fc320466e3ac18f557ae8b32298ae23e7844')
+          PY
+      - name: Generate and verify exact tested HTML and SW
+        run: |
+          cat > /tmp/build_event_context.py <<'PY'
+          """Build RC1.4 from exact published RC1.3, refusing unexpected base bytes."""
+          from pathlib import Path
+          import hashlib, json, shutil, sys
+          
+          BASE_RELEASE='NETWORK-N01-RELEASE01-RC1.3-ANDROID-UX01'
+          RELEASE='NETWORK-N01-RELEASE01-RC1.4-EVENT01'
+          BASE_HASH='6fb166a65b8ce8c0fcb9abdeff371397951adcc1306a796c0386afe3d0d5ccea'
+          def sha(b): return hashlib.sha256(b).hexdigest()
+          def once(s,a,b):
+              assert s.count(a)==1,(a,s.count(a))
+              return s.replace(a,b,1)
+          def patch(raw):
+              assert sha(raw)==BASE_HASH,sha(raw)
+              s=raw.decode('utf-8')
+              s=once(s,'let key=null, date=null, trustedKey=null, result=null;\n    return (s,ctx,at,trusted=true)=>{\n      if(key===s&&date===ctx.today&&trustedKey===trusted)return result;\n      const facts=annualPerspective(ctx.today,annualRules);\n      facts.push(...Model.schoolEvents(CALENDAR).filter(e=>e.end>=ctx.today&&e.date<=Model.addDays(ctx.today,7)));',
+          '''let key=null, date=null, perspective=null, trustedKey=null, result=null;
+              return (s,ctx,at,reference,trusted=true)=>{
+                if(key===s&&date===ctx.today&&perspective===reference&&trustedKey===trusted)return result;
+                // Calendar browsing is relative to the displayed day, not the device date.
+                const facts=annualPerspective(reference,annualRules);
+                facts.push(...Model.schoolEvents(CALENDAR).filter(e=>e.end>=reference&&e.date<=Model.addDays(reference,7)));''')
+              s=once(s,'const nb=p.nextBreak;if(nb.status===\'upcoming\'&&nb.intervalStatus===\'known\'&&nb.waitStatus===\'known\')','''// Reuse the authoritative break projection for the selected calendar date;
+                  // the operational clock and annual statistics still use the real instant.
+                  const nb=(reference===ctx.today?p:Model.yearStatistics(s,CALENDAR,new Date(reference+'T12:00:00Z'))).nextBreak;if(nb.status==='upcoming'&&nb.intervalStatus==='known'&&nb.waitStatus==='known')''')
+              s=once(s,'key=s;date=ctx.today;trustedKey=trusted;return result=facts;','key=s;date=ctx.today;perspective=reference;trustedKey=trusted;return result=facts;')
+              s=once(s,'const n=Math.round((Date.parse(e.date)-Date.parse(ctx.today))/86400000);\n      if(e.kind===\'event\'){\n        const end=e.end||e.date;if(end<ctx.today||n>profile.event||prep)continue;',
+          '''const reference=day.date;
+                const n=Math.round((Date.parse(e.date)-Date.parse(reference))/86400000);
+                if(e.kind==='event'){
+                  const end=e.end||e.date;if(end<reference||n>profile.event||prep)continue;''')
+              # Real-time alert is deliberately independent of the selected calendar date.
+              s=once(s,"if(n<0)continue;\n      if(e.kind==='requirement'&&n===0){","if(e.kind==='requirement'&&e.date===ctx.today){")
+              s=once(s,"else if(!boundary&&!prep&&!['lesson','break','after','prepare'].includes(ctx.phase))upcoming.push(e);","else if(!boundary&&!prep&&n>=0&&n<=profile.requirement&&!['lesson','break','after','prepare'].includes(ctx.phase))upcoming.push(e);")
+              s=once(s,"if(prep)continue;\n      if(e.kind==='anniversary'&&n<=profile.anniversary)upcoming.push(e);\n      else if(n>0&&n<=profile[e.kind])upcoming.push(e);\n      else if(n===0&&e.kind==='milestone')insight=e;",
+          '''if(prep)continue;
+                if(e.kind==='milestone'){if(e.date===ctx.today)insight=e;continue;}
+                if(n<0)continue;
+                if(e.kind==='anniversary'&&n<=profile.anniversary)upcoming.push(e);
+                else if(n>0&&n<=profile[e.kind])upcoming.push(e);''')
+              s=once(s,'calendarPerspective(state,ctx,at,trusted)','calendarPerspective(state,ctx,at,day.date,trusted)')
+              assert s.count('content="'+BASE_RELEASE+'"')==2
+              s=s.replace('content="'+BASE_RELEASE+'"','content="'+RELEASE+'"')
+              s=once(s,'<span>REL01 RC1.3 UX01</span>','<span>REL01 RC1.4 EVENT01</span>')
+              return s.encode('utf-8')
+          def main():
+              if len(sys.argv)==3:
+                  Path(sys.argv[2]).write_bytes(patch(Path(sys.argv[1]).read_bytes()))
+                  return
+              root=Path(__file__).resolve().parents[1]; base=root/'android-ux01/out/public'
+              target=root/'event-context/out/public'; reader=root/'event-context/reader-overlay'
+              target.mkdir(parents=True,exist_ok=True);reader.mkdir(parents=True,exist_ok=True)
+              shutil.copytree(root/'dist/public',target,dirs_exist_ok=True)
+              shutil.copytree(base,target,dirs_exist_ok=True)
+              raw=patch((base/'index.html').read_bytes());newhash=sha(raw)
+              (target/'index.html').write_bytes(raw)
+              p=target/'releases'/RELEASE/'payload.html';p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(raw)
+              for source,dest in [(base,target),(root/'android-ux01/reader-overlay',reader)]:
+                  sw=(source/'sw.js').read_text()
+                  assert sw.count(BASE_RELEASE)==2 and sw.count(BASE_HASH)==1
+                  (dest/'sw.js').write_text(sw.replace(BASE_RELEASE,RELEASE).replace(BASE_HASH,newhash))
+                  shutil.copy2(source/'manifest.webmanifest',dest/'manifest.webmanifest')
+              build={'base_release':BASE_RELEASE,'release':RELEASE,'base_sha256':BASE_HASH,'html_sha256':newhash,'teacher_sw_sha256':sha((target/'sw.js').read_bytes()),'reader_sw_sha256':sha((reader/'sw.js').read_bytes()),'publication':'HOLD'}
+              (root/'event-context/build.json').write_text(json.dumps(build,indent=2)+'\n')
+              print(json.dumps(build,indent=2))
+          if __name__=='__main__':main()
+          PY
+          python3 /tmp/build_event_context.py index.html /tmp/event01.html
+          echo 'bda4c4558ab2316f07a52187b5a05a16823eadeb42f39f267a933c3e12d10668  /tmp/event01.html' | sha256sum -c -
+          cp /tmp/event01.html index.html
+          mkdir -p releases/NETWORK-N01-RELEASE01-RC1.4-EVENT01
+          cp index.html releases/NETWORK-N01-RELEASE01-RC1.4-EVENT01/payload.html
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('sw.js')
+          s=p.read_text().replace('NETWORK-N01-RELEASE01-RC1.3-ANDROID-UX01','NETWORK-N01-RELEASE01-RC1.4-EVENT01').replace('6fb166a65b8ce8c0fcb9abdeff371397951adcc1306a796c0386afe3d0d5ccea','bda4c4558ab2316f07a52187b5a05a16823eadeb42f39f267a933c3e12d10668')
+          p.write_text(s)
+          PY
+          echo '666d242504873d06861c4068be0738c9c273a18d1dd9744328a212fce00b91f2  sw.js' | sha256sum -c -
+          git add index.html sw.js releases/NETWORK-N01-RELEASE01-RC1.4-EVENT01/payload.html
+          test "$(git diff --cached --name-only | wc -l)" = 3
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'RC1.4 EVENT01: context-relative events; preserve PWA identity'
+          git push origin HEAD:refs/heads/publish-rc14-event01
+          git rev-parse HEAD
