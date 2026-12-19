@@ -1,0 +1,13 @@
+{
+  "release": "NETWORK-N01-RELEASE01-RC1.6-P2REF01",
+  "baseline_release": "NETWORK-N01-RELEASE01-RC1.5-CINEMA03",
+  "baseline_html_sha256": "a12f0c3ab2f2718db6b56a17f3bf34f781fa6a64c889faa9a30774e70272b7e7",
+  "baseline_reader_sw_sha256": "c9d25cca83e3e66d59423d7e8c6dbf1cb8b8ec4a353e3005a55e3480da4fc2e2",
+  "html_sha256": "b1789d130987b725b4c61a072d96ef43acfa38d0b3c5ede1529fe7cfb9aa907d",
+  "reader_sw_sha256": "350a2b3a37e3adbd7b5879f275829d47e192b544db44a9d63d7ba885836d7d8f",
+  "teacher_sw_sha256": "53b4b35af3962febc9f2aadb97e5c8d8439bca26ff6d6a69fea44660eb7e021d",
+  "backend_source_release": "SCHOOL-UI-05-R5.30",
+  "quality_gate": "HOLD_BROWSER_DEVICE",
+  "contract_tests": 36,
+  "sw_simulation_tests": 10
+}
