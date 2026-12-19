@@ -24,9 +24,9 @@ jobs:
           // CINEMA01: optional, offline, explanatory diagrams. No install calls or persisted state.
           (()=>{
             const labels={
-              ru:{watch:'Посмотреть',watchLabel:'Посмотреть инструкцию по установке в Chrome',title:'Установка в Chrome',close:'Закрыть',pause:'Пауза',play:'Продолжить',step:'Шаг',menu:'Меню Chrome',menuHint:'Нажми три точки рядом с адресной строкой.',entry:'Установить и создать ярлык',entryHint:'В некоторых версиях: «Добавить на главный экран» или «Установить приложение».',install:'Установить',shortcut:'Создать ярлык',choiceHint:'Выбери именно установку приложения, не ярлык.',launch:'Открой Расписон',launchHint:'Нажми новую иконку. Приложение должно открыться без адресной строки браузера.'},
-              uk:{watch:'Переглянути',watchLabel:'Переглянути інструкцію зі встановлення в Chrome',title:'Встановлення в Chrome',close:'Закрити',pause:'Пауза',play:'Продовжити',step:'Крок',menu:'Меню Chrome',menuHint:'Натисни три крапки біля адресного рядка.',entry:'Установити й створити ярлик',entryHint:'У деяких версіях: «Додати на головний екран» або «Установити додаток».',install:'Установити',shortcut:'Створити ярлик',choiceHint:'Обери саме встановлення застосунку, а не ярлик.',launch:'Відкрий Расписон',launchHint:'Натисни нову іконку. Застосунок має відкритися без адресного рядка браузера.'},
-              ka:{watch:'ნახვა',watchLabel:'Chrome-ში დაყენების ინსტრუქციის ნახვა',title:'Chrome-ში დაყენება',close:'დახურვა',pause:'შეჩერება',play:'გაგრძელება',step:'ნაბიჯი',menu:'Chrome-ის მენიუ',menuHint:'დააჭირე სამ წერტილს მისამართის ზოლთან.',entry:'დაყენება და მალსახმობის შექმნა',entryHint:'ზოგ ვერსიაში: „მთავარ ეკრანზე დამატება“ ან „აპის დაყენება“.',install:'დაყენება',shortcut:'მალსახმობის შექმნა',choiceHint:'აირჩიე აპის დაყენება და არა მალსახმობის შექმნა.',launch:'გახსენი Расписон',launchHint:'დააჭირე ახალ ხატულას. აპი ბრაუზერის მისამართის ზოლის გარეშე უნდა გაიხსნას.'}
+              ru:{watch:'Посмотреть',watchLabel:'Посмотреть инструкцию по установке в Chrome',title:'Chrome · Android',close:'Закрыть',pause:'Пауза',play:'Продолжить',step:'Шаг',menu:'Меню Chrome',menuHint:'Нажми три точки рядом с адресной строкой.',entry:'Установить и создать ярлык',entryHint:'В некоторых версиях: «Добавить на главный экран» или «Установить приложение».',install:'Установить',shortcut:'Создать ярлык',choiceHint:'Выбери именно установку приложения, не ярлык.',launch:'Открой Расписон',launchHint:'Нажми новую иконку. Приложение должно открыться без адресной строки браузера.'},
+              uk:{watch:'Переглянути',watchLabel:'Переглянути інструкцію зі встановлення в Chrome',title:'Chrome · Android',close:'Закрити',pause:'Пауза',play:'Продовжити',step:'Крок',menu:'Меню Chrome',menuHint:'Натисни три крапки біля адресного рядка.',entry:'Установити й створити ярлик',entryHint:'У деяких версіях: «Додати на головний екран» або «Установити додаток».',install:'Установити',shortcut:'Створити ярлик',choiceHint:'Обери саме встановлення застосунку, а не ярлик.',launch:'Відкрий Расписон',launchHint:'Натисни нову іконку. Застосунок має відкритися без адресного рядка браузера.'},
+              ka:{watch:'ნახვა',watchLabel:'Chrome-ში დაყენების ინსტრუქციის ნახვა',title:'Chrome · Android',close:'დახურვა',pause:'შეჩერება',play:'გაგრძელება',step:'ნაბიჯი',menu:'Chrome-ის მენიუ',menuHint:'დააჭირე სამ წერტილს მისამართის ზოლთან.',entry:'დაყენება და მალსახმობის შექმნა',entryHint:'ზოგ ვერსიაში: „მთავარ ეკრანზე დამატება“ ან „აპის დაყენება“.',install:'დაყენება',shortcut:'მალსახმობის შექმნა',choiceHint:'აირჩიე აპის დაყენება და არა მალსახმობის შექმნა.',launch:'გახსენი Расписон',launchHint:'დააჭირე ახალ ხატულას. აპი ბრაუზერის მისამართის ზოლის გარეშე უნდა გაიხსნას.'}
             };
             const paths={
               play:'<path d="m9 6 10 6-10 6Z"/>',
@@ -60,7 +60,7 @@ jobs:
                   .stage{display:grid;background:var(--r2-soft,#f3f3f3);border-radius:18px;padding:clamp(12px,4vw,20px);min-height:220px}
                   .frame{grid-area:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;visibility:hidden;min-width:0;overflow-wrap:anywhere}
                   .frame[data-active]{visibility:visible;animation:appear .22s ease-out}
-                  @keyframes appear{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+                  @keyframes appear{from{transform:translateY(4px)}to{transform:translateY(0)}}
                   .symbol{width:66px;height:66px;display:grid;place-items:center;border:1px solid var(--r2-line,#d7d7d7);background:var(--r2-bg,#fff);border-radius:22px}
                   .symbol svg{width:34px;height:34px}
                   .frame img{width:66px;height:66px;border-radius:16px}
@@ -236,7 +236,7 @@ jobs:
            for i in range(4):
             g.locator('.dot').nth(i).click()
             assert g.locator('.dot').nth(i).get_attribute('aria-current')=='true'
-            p.screenshot(path=str(E/f'cinema-step{i+1}.png'))
+            p.wait_for_timeout(250);p.screenshot(path=str(E/f'cinema-step{i+1}.png'))
            assert 'адресной строки' in frame(g).inner_text();ok('all four steps, manual navigation and independent app criterion')
            assert p.evaluate('promptCalls')==0;assert p.evaluate("localStorage.getItem('raspison.school.install.seen.v1')") is None
            g.locator('.close').click();expect(dialog(g)).not_to_be_visible();expect(d).to_be_visible();assert p.evaluate('document.activeElement.tagName')=='R-INSTALL-CINEMA';ok('close only cinema, focus restored, no install or storage write')
@@ -261,7 +261,7 @@ jobs:
           sys.path.insert(0,'tools')
           import build_cinema01
           data=build_cinema01.patch(Path('event-context/out/public/index.html').read_bytes())
-          assert build_cinema01.sha(data)=='e4b1776de0b0eb8c17878182e58ac4ecc4619169de20d1fb256ae6a7e5fa94ae'
+          assert build_cinema01.sha(data)=='11a5ad34f45ac5fa6ef3158b42be506ecbef0ba7b294aa7ad6b016314dd30e22'
           Path('cinema01/out/public/index.html').write_bytes(data)
           PY
       - name: Browser QA
