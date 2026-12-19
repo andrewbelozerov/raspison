@@ -54,12 +54,12 @@ class Mount:
  def begin(self):self.p.evaluate('void App.manualRefresh()')
  def wait_state(self,state):self.p.wait_for_function('(s)=>document.querySelector(".p2ref-indicator")?.dataset.state===s',arg=state)
  def hidden(self):self.p.wait_for_function('document.querySelector(".p2ref-indicator").hidden')
+ def send_touch(self,kind,ps):self.cdp.send('Input.dispatchTouchEvent',{'type':kind,'touchPoints':[{'x':x,'y':y,'id':i} for i,(x,y) in enumerate(ps)]})
  def touch(self,points):
     # CDP touch input produces trusted mobile touch and pointer events.
-    def send(kind,ps):self.cdp.send('Input.dispatchTouchEvent',{'type':kind,'touchPoints':[{'x':x,'y':y,'id':i} for i,(x,y) in enumerate(ps)]})
-    send('touchStart',[points[0]])
-    for pt in points[1:]:send('touchMove',[pt]);self.p.wait_for_timeout(30)
-    send('touchEnd',[])
+    self.send_touch('touchStart',[points[0]])
+    for pt in points[1:]:self.send_touch('touchMove',[pt]);self.p.wait_for_timeout(30)
+    self.send_touch('touchEnd',[])
  def startpoint(self):
     # Pull from the first lesson title, not an arbitrary artificial surface.
     target=self.p.locator('.lesson-list .slot-title').first
@@ -81,7 +81,7 @@ with sync_playwright() as pw:
  a.mode='ok';a.records[DATE]=record(1,'18:50');assert a.run()=='failed';a.hidden();ok('same revision inconsistent response rejected')
  a.records[DATE]=record(2,'18:50');a.mode='hold';a.requests.clear();a.begin();a.wait_state('busy');p.wait_for_timeout(200);a.begin();p.wait_for_timeout(150);assert a.requests==[DATE],a.requests;p.screenshot(path=str(OUT/'busy-light.png'));a.release();a.wait_state('ok');assert p.locator('.net-time').first.inner_text()=='18:50';a.hidden();ok('concurrent manual calls deduplicate and show real progress')
  x,y=a.startpoint();print('target',x,y,p.evaluate('([x,y])=>document.elementFromPoint(x,y).outerHTML.slice(0,300)',[x,y]),flush=True)
- a.requests.clear();a.touch([(x,y),(x,y+14),(x,y+36),(x,y+94)]);p.wait_for_timeout(650);assert a.requests==[DATE],(a.requests,p.locator('.p2ref-indicator').get_attribute('data-state'));a.hidden();ok('trusted vertical CDP gesture starts exactly one revalidation')
+ a.requests.clear();a.mode='hold';a.send_touch('touchStart',[(x,y)]);a.send_touch('touchMove',[(x,y+14)]);a.send_touch('touchMove',[(x,y+36)]);a.wait_state('pull');p.screenshot(path=str(OUT/'pull-light.png'));a.send_touch('touchMove',[(x,y+94)]);a.wait_state('ready');p.screenshot(path=str(OUT/'ready-light.png'));assert a.requests==[];a.send_touch('touchEnd',[]);a.wait_state('busy');p.wait_for_timeout(200);assert a.requests==[DATE],a.requests;a.release();a.wait_state('ok');p.screenshot(path=str(OUT/'success-light.png'));a.hidden();ok('trusted vertical CDP gesture starts exactly one revalidation only on release')
  a.requests.clear();a.touch([(x,y),(x,y+14),(x,y+32)]);p.wait_for_timeout(400);assert a.requests==[];ok('short gesture cancels')
  a.touch([(x,y),(x,y+15),(x,y+100),(x,y+20)]);p.wait_for_timeout(400);assert a.requests==[];ok('reversal below threshold cancels')
  # Navigate using a trusted horizontal swipe, verify no manual status.
@@ -91,11 +91,11 @@ with sync_playwright() as pw:
  a.close()
  # Browser mode: gesture not intercepted, explicit action routes to same coordinator.
  a=Mount(b,standalone=False,theme='dark');p=a.p;x,y=a.startpoint();a.touch([(x,y),(x,y+15),(x,y+45),(x,y+100)]);p.wait_for_timeout(500);assert a.requests==[];ok('ordinary browser does not intercept native refresh')
- p.locator('[data-action=settings]').click();p.locator('[data-menu-key=refresh]').wait_for();assert p.locator('[data-menu-key=refresh] svg').count()==1;p.screenshot(path=str(OUT/'menu-dark.png'));p.locator('[data-menu-key=refresh]').click();p.wait_for_timeout(400);assert a.requests==[DATE],a.requests;a.hidden();ok('menu action is functional and keyboard-accessible')
+ p.locator('[data-action=settings]').click();p.locator('[data-menu-key=refresh]').wait_for();assert p.locator('[data-menu-key=refresh] svg').count()==1;p.screenshot(path=str(OUT/'menu-dark.png'));a.mode='hold';p.locator('[data-menu-key=refresh]').focus();p.keyboard.press('Enter');a.wait_state('busy');p.wait_for_timeout(200);assert a.requests==[DATE],a.requests;a.release();a.hidden();ok('menu action is functional and keyboard-accessible')
  a.mode='hold';a.begin();a.wait_state('busy');p.screenshot(path=str(OUT/'busy-dark.png'));a.release();a.hidden();a.close()
  # Locale and teacher roles
  for lang in ['uk','ka']:
-    a=Mount(b,lang=lang);p=a.p;p.locator('[data-action=settings]').click();label=p.locator('[data-menu-key=refresh]').inner_text();assert label in ('Оновити','განახლება'),label;p.locator('[data-menu-key=refresh]').click();a.hidden();assert a.requests==[DATE];a.close();ok(lang+' localized manual command')
+    a=Mount(b,lang=lang);p=a.p;p.locator('[data-action=settings]').click();label=p.locator('[data-menu-key=refresh]').inner_text();assert label=={'uk':'Оновити','ka':'განახლება'}[lang],label;a.mode='hold';p.locator('[data-menu-key=refresh]').click();a.wait_state('busy');p.wait_for_timeout(200);assert a.requests==[DATE],a.requests;a.release();a.hidden();a.close();ok(lang+' localized manual command')
  a=Mount(b,teacher=True);p=a.p;assert a.run()=='unchanged';a.hidden();p.get_by_role('button',name='Изменить',exact=True).first.click();assert a.run()=='cancelled';assert not a.posts;p.screenshot(path=str(OUT/'teacher-draft.png'));a.close();ok('teacher refresh read-only, blocked while editing')
  b.close()
 (OUT/'browser-results.json').write_text(json.dumps({'status':'PASS','count':len(checks),'checks':checks,'constraints':'CDP Chromium; mocked API; standalone display-mode simulated'},ensure_ascii=False,indent=2))
