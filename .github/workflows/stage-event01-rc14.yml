@@ -19,7 +19,7 @@ jobs:
           import urllib.request,hashlib,base64,json
           specs=[('reader','https://andrewbelozerov.github.io/raspison/','7d997b10f541bd0ae9bb57df926af9ab825375320ec8e9d1f93fc5f3e3f0ab75'),('teacher','https://raspison-network-n01-lab.andrew-belozerov.workers.dev/','b3689269e3589d3154b1d55b0ad953159197fe8e36ac583081a5abfd4bf4e2aa')]
           def check(base,path,h):
-              with urllib.request.urlopen(urllib.request.Request(base+path+'?event01pre=1',headers={'Cache-Control':'no-cache'}),timeout=20) as r:
+              with urllib.request.urlopen(urllib.request.Request(base+path+'?event01pre=1',headers={'Cache-Control':'no-cache','User-Agent':'Raspison release verification'}),timeout=20) as r:
                   b=r.read();assert r.status==200 and hashlib.sha256(b).hexdigest()==h
                   print('PRE',json.dumps({'path':path,'sha256':h,'size':len(b),'sha256base64ext':hashlib.sha256(base64.b64encode(b)+path.split('.')[-1].encode()).hexdigest()[:32]}),flush=True)
           for role,base,sw in specs:
