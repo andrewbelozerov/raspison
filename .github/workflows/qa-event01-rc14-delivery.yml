@@ -1,0 +1,105 @@
+name: RC1.4 both origins and safe update
+on:
+  push:
+    branches: [qa-event01-rc14]
+    paths: ['.github/workflows/qa-event01-rc14-delivery.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Verify HTTPS assets on both origins
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import urllib.request,hashlib,json,re,pathlib
+          root=pathlib.Path('/tmp/raspison-event01')
+          new='NETWORK-N01-RELEASE01-RC1.4-EVENT01'
+          old='NETWORK-N01-RELEASE01-RC1.3-ANDROID-UX01'
+          newhash='bda4c4558ab2316f07a52187b5a05a16823eadeb42f39f267a933c3e12d10668'
+          oldhash='6fb166a65b8ce8c0fcb9abdeff371397951adcc1306a796c0386afe3d0d5ccea'
+          checks=[('reader','https://andrewbelozerov.github.io/raspison/','666d242504873d06861c4068be0738c9c273a18d1dd9744328a212fce00b91f2','7d997b10f541bd0ae9bb57df926af9ab825375320ec8e9d1f93fc5f3e3f0ab75'),('teacher','https://raspison-network-n01-lab.andrew-belozerov.workers.dev/','b9aa1553256ee2e49d30ef9bb821b7a43f2a7c653008ed627d3e228fe6dafc21','b3689269e3589d3154b1d55b0ad953159197fe8e36ac583081a5abfd4bf4e2aa')]
+          def sha(b):return hashlib.sha256(b).hexdigest()
+          for host,base,swsha,oldswsha in checks:
+              d=root/host;d.mkdir(parents=True,exist_ok=True)
+              def load(path,expected,save=True):
+                  with urllib.request.urlopen(urllib.request.Request(base+path+('?event014=final' if '?' not in path else '&event014=final'),headers={'Cache-Control':'no-cache','User-Agent':'Raspison release verification'}),timeout=20) as r:
+                      b=r.read();result={'host':host,'path':path,'status':r.status,'sha256':sha(b),'size':len(b),'pass':r.status==200 and sha(b)==expected};print(json.dumps(result),flush=True)
+                      assert result['pass'],result
+                      if host=='teacher' and not path.startswith('api/'):
+                          assert r.headers.get('referrer-policy')=='no-referrer'
+                      if save:
+                          p=d/path;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(b)
+                      return b
+              sw=load('sw.js',swsha)
+              assets=json.loads(re.search(rb'ASSETS=(\[.*?\]), BASE=',sw).group(1));assert len(assets)==8
+              for a in assets:load(a['path'],a['sha256'])
+              load('index.html',newhash);load('releases/'+old+'/payload.html',oldhash)
+              load('',newhash,False)
+              load('releases/NETWORK-N01-RELEASE01-RC1.2/payload.html','396df622f073c10397aae471b4cc90267314d95e4bf7d40100f7b54dc4c6eca3')
+              load('releases/NETWORK-N01-RELEASE01-RC1.1/payload.html','29845dff7bb549ce973e350c3f2e438832d3fae872dbd72255292f5856bbbb89')
+              load('releases/NETWORK-N01-RELEASE01-RC1/payload.html','60c3f442ae5cf3a143a90ba8ba993618955e7417c719d7fd2970259dbd3b0f7c')
+              oldsw=sw.replace(new.encode(),old.encode()).replace(newhash.encode(),oldhash.encode())
+              assert sha(oldsw)==oldswsha;(d/'sw-old.js').write_bytes(oldsw)
+              if host=='teacher':
+                  load('activate',newhash,False)
+                  load('releases/NETWORK-N01-RC2-UX02/payload.html','68a56eb0ce23abcab32317fd84c6fc320466e3ac18f557ae8b32298ae23e7844',False)
+          PY
+      - name: Install browser test harness
+        run: python3 -m pip install --quiet playwright
+      - name: Verify old-to-new Service Worker lifecycle on isolated CI origin
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
+          from threading import Thread
+          from urllib.parse import urlsplit
+          from playwright.sync_api import sync_playwright
+          import json,shutil,time
+          root=Path('/tmp/raspison-event01')
+          old='NETWORK-N01-RELEASE01-RC1.3-ANDROID-UX01';new='NETWORK-N01-RELEASE01-RC1.4-EVENT01'
+          state={'version':'old','host':'reader'}
+          class H(BaseHTTPRequestHandler):
+              def log_message(self,*args):pass
+              def do_GET(self):
+                  path=urlsplit(self.path).path
+                  name=path.removeprefix('/raspison/' if state['host']=='reader' else '/')
+                  d=root/state['host']
+                  if name in ('','index.html'):
+                      name='releases/'+(old if state['version']=='old' else new)+'/payload.html'
+                  elif name=='sw.js' and state['version']=='old':name='sw-old.js'
+                  p=d/name
+                  if not p.is_file():self.send_error(404);return
+                  data=p.read_bytes();mime='application/javascript' if name.endswith('.js') else 'application/manifest+json' if name.endswith('.webmanifest') else 'image/png' if name.endswith('.png') else 'text/html'
+                  self.send_response(200);self.send_header('Content-Type',mime);self.send_header('Cache-Control','no-store');self.send_header('Content-Length',str(len(data)));self.end_headers();self.wfile.write(data)
+          server=ThreadingHTTPServer(('127.0.0.1',0),H);Thread(target=server.serve_forever,daemon=True).start();base=f'http://127.0.0.1:{server.server_port}'
+          status="""async()=>{const reg=await Promise.race([navigator.serviceWorker.ready,new Promise((_,rej)=>setTimeout(()=>rej(Error('SW ready timeout')),15000))]);return await new Promise((resolve,reject)=>{const c=new MessageChannel();c.port1.onmessage=e=>resolve(e.data);reg.active.postMessage({type:'status'},[c.port2]);setTimeout(()=>reject(Error('status timeout')),5000)})}"""
+          chrome=shutil.which('google-chrome') or shutil.which('chromium')
+          assert chrome,'Chrome missing on runner'
+          with sync_playwright() as pw:
+              b=pw.chromium.launch(executable_path=chrome,args=['--no-sandbox','--disable-dev-shm-usage'])
+              for host,path in [('reader','/raspison/'),('teacher','/')]:
+                  state.update(version='old',host=host);c=b.new_context();p=c.new_page();p.set_default_timeout(15000)
+                  p.goto(base+path,wait_until='domcontentloaded');before=p.evaluate(status);assert before=={'release':old,'ready':True},before
+                  p.wait_for_function('!!navigator.serviceWorker.controller')
+                  p.evaluate("localStorage.setItem('qa-event01-persistence','keep')")
+                  p.evaluate("""()=>new Promise((ok,fail)=>{const req=indexedDB.open('qa-event01-persistence',1);req.onupgradeneeded=()=>req.result.createObjectStore('records');req.onerror=()=>fail(req.error);req.onsuccess=()=>{const db=req.result;const tx=db.transaction('records','readwrite');tx.objectStore('records').put('keep','sentinel');tx.oncomplete=()=>{db.close();ok()};tx.onerror=()=>fail(tx.error)}})""")
+                  state['version']='new';p.evaluate('async()=>{const r=await navigator.serviceWorker.ready;await r.update()}')
+                  p.wait_for_function('async()=>!!(await navigator.serviceWorker.getRegistration()).waiting')
+                  waiting=p.evaluate(status);assert waiting==before,waiting
+                  p.close();time.sleep(.8);p=c.new_page();p.goto(base+path,wait_until='domcontentloaded')
+                  p.wait_for_function("async()=>{const r=await navigator.serviceWorker.getRegistration();return r?.active?.state==='activated'&&!r.waiting&&!r.installing}")
+                  after=p.evaluate(status);assert after=={'release':new,'ready':True},after
+                  p.reload(wait_until='domcontentloaded');assert p.locator('meta[name=schedule-release]').get_attribute('content')==new
+                  assert p.evaluate("localStorage.getItem('qa-event01-persistence')")=='keep'
+                  assert p.evaluate("""()=>new Promise((ok,fail)=>{const req=indexedDB.open('qa-event01-persistence',1);req.onerror=()=>fail(req.error);req.onsuccess=()=>{const db=req.result;const q=db.transaction('records').objectStore('records').get('sentinel');q.onsuccess=()=>{db.close();ok(q.result)};q.onerror=()=>fail(q.error)}})""")=='keep'
+                  c.set_offline(True);p.reload(wait_until='domcontentloaded');assert p.locator('meta[name=schedule-release]').get_attribute('content')==new
+                  keys=p.evaluate('caches.keys()');assert any(new in k for k in keys) and not any(k.endswith(old) for k in keys)
+                  print(json.dumps({'host':host,'sw_upgrade':'PASS','old':before,'while_open':waiting,'new':after,'offline':new,'localStorage_preserved':True,'IndexedDB_preserved':True,'cacheKeys':keys}),flush=True)
+                  c.close()
+              b.close()
+          server.shutdown()
+          PY
