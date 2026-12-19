@@ -6,7 +6,7 @@
 <meta name="theme-color" content="">
 <meta name="color-scheme" content="light dark">
 <title data-i18n="app.title">Расписон</title>
-<meta name="schedule-release" content="NETWORK-N01-RELEASE01-RC1.3-ANDROID-UX01">
+<meta name="schedule-release" content="NETWORK-N01-RELEASE01-RC1.4-EVENT01">
 <meta property="og:type" content="website"><meta property="og:title" content="Расписон — школьное расписание"><meta property="og:description" content="6 класс · 2026/27. Расписание на день и неделю, время выхода и учебная статистика.">
 <style id="design-foundation">
 /* GENERATED DESIGN FOUNDATION: edit canonical.json, then build.py. */
@@ -1324,7 +1324,7 @@ const Design=Object.freeze({
 :root[data-ux-context=C] #app .uxr1-weather-point{white-space:normal;flex-wrap:wrap;max-width:100%;}
 #app .day-weather-caption{font-size:.875rem;color:var(--r2-muted);overflow-wrap:anywhere;}
 </style>
-<meta name="ds04-release" content="NETWORK-N01-RELEASE01-RC1.3-ANDROID-UX01"><meta name="robots" content="noindex,nofollow"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icons/apple-touch-icon-db3c7a6275e9.png"><link rel="icon" href="./icons/favicon-32-f44a7926e69d.png"><style id="ds04-delivery">/* Delivery controls only; existing Carbon semantic tokens. */
+<meta name="ds04-release" content="NETWORK-N01-RELEASE01-RC1.4-EVENT01"><meta name="robots" content="noindex,nofollow"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icons/apple-touch-icon-db3c7a6275e9.png"><link rel="icon" href="./icons/favicon-32-f44a7926e69d.png"><style id="ds04-delivery">/* Delivery controls only; existing Carbon semantic tokens. */
 
 @media(max-height:480px){:root{--dg-rhythm-section:var(--dg-rhythm-item);--dg-rhythm-module:var(--dg-rhythm-item);}}
 
@@ -3001,7 +3001,7 @@ function showMenu(forceFallback=false,focusKey=null,feedback=''){
  if(!teacher){if(pref.adultMode){r.append(mlink(({ru:'Статистика',uk:'Статистика',ka:'სტატისტიკა'})[lang()]||'Статистика','chart',()=>go('year'),'year'));}else{r.append(mlink(({ru:'Учебный год',uk:'Навчальний рік',ka:'სასწავლო წელი'})[lang()]||'Учебный год','chart',()=>go('year'),'year'));}}
  if(teacher||pref.adultMode){const school=section(p);if(!teacher)school.append(mlink(t142Label('about'),'school',()=>{if(mIsOwner(c)&&!mLocked(c)&&!c.dirty)showT142('about');},'t142-about','child'));school.append(mlink(t142Label('contacts'),'contacts',()=>{if(mIsOwner(c)&&!mLocked(c)&&!c.dirty)showT142('contacts');},'t142-contacts','child'));p.insertBefore(school,z);}
  if(secure){z.append(mlink(mt(16)==='Поделиться'?'Поделиться приложением':mt(16),'share',()=>showShare(false,()=>showMenu(false,'share')),'share','child'));if(routeNow()!=='standalone'){const i=mlink(routeNow()==='manual'?t('howInstall'):mt(48),'download',()=>install(false,()=>showMenu(false,'install')),'install',routeNow()==='manual'?'child':'command');i.dataset.menuInstall='';z.append(i);}}
- if(!z.children.length)z.remove();const foot=node('footer',null,'m-footer');foot.className='family-sign';foot.innerHTML='<span>REL01 RC1.3 UX01</span><span>Matthew <b>EDU</b></span>';p.append(status,foot);
+ if(!z.children.length)z.remove();const foot=node('footer',null,'m-footer');foot.className='family-sign';foot.innerHTML='<span>REL01 RC1.4 EVENT01</span><span>Matthew <b>EDU</b></span>';p.append(status,foot);
  const d=menuDialog(t('menu'),p,'root');if(!d)return;c=mContext(d,p,status);language.bindRegister();if(focusKey){const f=d.querySelector('[data-field="'+focusKey+'"],[data-menu-key="'+focusKey+'"]');if(f&&!globalThis.AndroidUX01?.focus(f))f.focus({preventScroll:true});}return d;
 }
 function lockDraft(c,panel,cancel){c.dirty=true;for(const e of c.d.querySelectorAll('button,select,input'))if(!panel.contains(e)&&!e.classList.contains('ds04-close'))e.disabled=true;const close=c.d.querySelector('.ds04-close');const ask=()=>{if(mLocked(c))return;let confirm=panel.querySelector('.m-discard');if(confirm)return;confirm=node('div',null,'m-discard m-editor');confirm.append(node('p',mt(44),'m-note'));const a=node('div',null,'m-actions');a.append(mbutton(mt(45),()=>confirm.remove()),mbutton(mt(46),()=>{c.dirty=false;c.d.close()},true));confirm.append(a);panel.append(confirm);};c.discard=ask;close.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();ask();},true);}
@@ -6461,18 +6461,21 @@ globalThis.Editor = (() => {
   }
   const calendarPerspective=(()=>{
     const annualRules=Object.freeze([]);
-    let key=null, date=null, trustedKey=null, result=null;
-    return (s,ctx,at,trusted=true)=>{
-      if(key===s&&date===ctx.today&&trustedKey===trusted)return result;
-      const facts=annualPerspective(ctx.today,annualRules);
-      facts.push(...Model.schoolEvents(CALENDAR).filter(e=>e.end>=ctx.today&&e.date<=Model.addDays(ctx.today,7)));
+    let key=null, date=null, perspective=null, trustedKey=null, result=null;
+    return (s,ctx,at,reference,trusted=true)=>{
+      if(key===s&&date===ctx.today&&perspective===reference&&trustedKey===trusted)return result;
+      // Calendar browsing is relative to the displayed day, not the device date.
+      const facts=annualPerspective(reference,annualRules);
+      facts.push(...Model.schoolEvents(CALENDAR).filter(e=>e.end>=reference&&e.date<=Model.addDays(reference,7)));
       if(trusted){const p=Model.yearStatistics(s,CALENDAR,at);
         const {first,threshold}=Model.uniformRequirement(s,CALENDAR);
         if(first)facts.push({id:'uniform',kind:'requirement',date:first.date,threshold,departure:first.departurePlan.effectiveTime,start:first.departurePlan.firstActualStart});
-        const nb=p.nextBreak;if(nb.status==='upcoming'&&nb.intervalStatus==='known'&&nb.waitStatus==='known')facts.push({id:'rest:'+nb.start,kind:'rest',date:nb.start,end:nb.end,labelKey:nb.labelKey});
+        // Reuse the authoritative break projection for the selected calendar date;
+        // the operational clock and annual statistics still use the real instant.
+        const nb=(reference===ctx.today?p:Model.yearStatistics(s,CALENDAR,new Date(reference+'T12:00:00Z'))).nextBreak;if(nb.status==='upcoming'&&nb.intervalStatus==='known'&&nb.waitStatus==='known')facts.push({id:'rest:'+nb.start,kind:'rest',date:nb.start,end:nb.end,labelKey:nb.labelKey});
         if(p.coverage.status==='known'){const school=p.days.filter(r=>r.lessonCount>0&&!r.uncertain),ord=school.findIndex(r=>r.date===ctx.today)+1;if(ord>0&&(ord===Math.ceil(school.length/2)||ord===100))facts.push({id:'milestone:'+ctx.today,kind:'milestone',date:ctx.today,label:ord===Math.ceil(school.length/2)?'half':'100'});}
       }
-      key=s;date=ctx.today;trustedKey=trusted;return result=facts;
+      key=s;date=ctx.today;perspective=reference;trustedKey=trusted;return result=facts;
     };
   })();
   function informationRoutes(x){
@@ -6484,24 +6487,25 @@ globalThis.Editor = (() => {
     for(const e of events){
       if(ids.has(e.id))continue;ids.add(e.id);
       if(!trusted&&!['event','anniversary'].includes(e.kind))continue;
-      const n=Math.round((Date.parse(e.date)-Date.parse(ctx.today))/86400000);
+      const reference=day.date;
+      const n=Math.round((Date.parse(e.date)-Date.parse(reference))/86400000);
       if(e.kind==='event'){
-        const end=e.end||e.date;if(end<ctx.today||n>profile.event||prep)continue;
+        const end=e.end||e.date;if(end<reference||n>profile.event||prep)continue;
         // A selected Day already provides the full interval. Candidate is still derived.
         if(day.date>=e.date&&day.date<=end&&day.events?.some(a=>a.id===e.id))continue;
         upcoming.push(e);continue;
       }
-      if(n<0)continue;
-      if(e.kind==='requirement'&&n===0){
+      if(e.kind==='requirement'&&e.date===ctx.today){
         const boundary=e.departure||e.start;
         if(boundary&&ctx.clock<boundary&&(!prep||day.date===e.date))urgent.push(e);
-        else if(!boundary&&!prep&&!['lesson','break','after','prepare'].includes(ctx.phase))upcoming.push(e);
+        else if(!boundary&&!prep&&n>=0&&n<=profile.requirement&&!['lesson','break','after','prepare'].includes(ctx.phase))upcoming.push(e);
         continue;
       }
       if(prep)continue;
+      if(e.kind==='milestone'){if(e.date===ctx.today)insight=e;continue;}
+      if(n<0)continue;
       if(e.kind==='anniversary'&&n<=profile.anniversary)upcoming.push(e);
       else if(n>0&&n<=profile[e.kind])upcoming.push(e);
-      else if(n===0&&e.kind==='milestone')insight=e;
     }
     upcoming.sort((a,b)=>a.date.localeCompare(b.date)||a.kind.localeCompare(b.kind)||a.id.localeCompare(b.id));
     // Entry counts the visible unique perspective facts, including rest. Insight is separate.
@@ -6539,7 +6543,7 @@ globalThis.Editor = (() => {
     return informationPolicy({adult,dayView,prep,day,ctx,active,selection,trusted,
       revision,at:at.getTime(),prepUniform:prep?Model.uniformNotice(state,CALENDAR,at,day.date,true):null,todayOff:(()=>{const today=resolved(ctx.today);return today.kind==='off'&&today.offReason!=='calendar-off'&&Model.confirmedDay(state,CALENDAR,today);})(),
       facts:(()=>{const facts=Model.viewMessage(state,CALENDAR,ctx,day.date,selection==='manual');return !adult&&selection==='auto'&&day.date!==ctx.today&&['prepare','next_school_date','vacation_days'].includes(facts.kind)&&facts.target!==day.date?Model.viewMessage(state,CALENDAR,ctx,day.date,true):facts;})(),
-      visible:days.some(d=>d.date===ctx.today),eligible:canPrepare(day,ctx),known,weatherTargets,weatherSnapshot,weatherPoints,events:dayView?calendarPerspective(state,ctx,at,trusted):[],progress:dayView&&day.date===ctx.today?Model.temporalSurface(day,ctx):null,protectedOwner:ownsPresentation()});
+      visible:days.some(d=>d.date===ctx.today),eligible:canPrepare(day,ctx),known,weatherTargets,weatherSnapshot,weatherPoints,events:dayView?calendarPerspective(state,ctx,at,day.date,trusted):[],progress:dayView&&day.date===ctx.today?Model.temporalSurface(day,ctx):null,protectedOwner:ownsPresentation()});
   }
   function infoWords(key){return ({ru:{upcoming:'Предстоит',events:'События',more:'Другие события',uniform:'Обязательная школьная форма',half:'Сегодня — экватор учебного года',hundred:'Сегодня — 100-й учебный день',next:'до урока',after:'Занятия закончились по расписанию',scheduled:'По расписанию',exit:'Выход',back:'К расписанию',offToday:'Занятий сегодня нет'},uk:{upcoming:'Попереду',events:'Події',more:'Інші події',uniform:'Обов’язкова шкільна форма',half:'Сьогодні — екватор навчального року',hundred:'Сьогодні — 100-й навчальний день',next:'до уроку',after:'Заняття закінчилися за розкладом',scheduled:'За розкладом',exit:'Вихід',back:'До розкладу',offToday:'Сьогодні занять немає'},ka:{upcoming:'წინ გველის',events:'მოვლენები',more:'სხვა მოვლენები',uniform:'სავალდებულო სასკოლო ფორმა',half:'დღეს სასწავლო წლის შუა წერტილია',hundred:'დღეს მე-100 სასწავლო დღეა',next:'გაკვეთილამდე',after:'გაკვეთილები განრიგის მიხედვით დასრულდა',scheduled:'განრიგის მიხედვით',exit:'გასვლა',back:'განრიგთან დაბრუნება',offToday:'დღეს გაკვეთილები არ არის'}}[Locale.current]||{})[key]||key;}
   function eventRange(e){
