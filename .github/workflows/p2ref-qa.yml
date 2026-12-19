@@ -6,10 +6,10 @@ permissions:
   contents: read
 jobs:
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Rebuild exact candidate
         run: |
           cp baseline/sw.js baseline/live-sw.js
@@ -23,7 +23,7 @@ jobs:
         run: python tests/browser.py
       - name: Retain browser evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: p2ref-browser-evidence
           path: evidence/
