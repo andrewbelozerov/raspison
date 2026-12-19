@@ -77,4 +77,5 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
     p.wait_for_function('caches.keys().then(keys=>keys.some(k=>k.includes('+json.dumps(NEW)+'))&&!keys.some(k=>k.includes('+json.dumps(BASE)+')))')
     ok('old release cache removed only after new activation')
     c.close();b.close();http.shutdown()
+(P/'evidence').mkdir(exist_ok=True)
 (P/'evidence/browser-sw-results.json').write_text(json.dumps({'status':'PASS','count':len(checks),'checks':checks,'scope':'real Chromium SW and CacheStorage; loopback secure context; fixed public assets; external API blocked'},ensure_ascii=False,indent=2))
