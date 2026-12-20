@@ -6,7 +6,7 @@
 <meta name="theme-color" content="">
 <meta name="color-scheme" content="light dark">
 <title data-i18n="app.title">Расписон</title>
-<meta name="schedule-release" content="NETWORK-N01-RELEASE01-RC1.5-CINEMA03">
+<meta name="schedule-release" content="NETWORK-N01-RELEASE01-RC1.6-P2REF01">
 <meta property="og:type" content="website"><meta property="og:title" content="Расписон — школьное расписание"><meta property="og:description" content="6 класс · 2026/27. Расписание на день и неделю, время выхода и учебная статистика.">
 <style id="design-foundation">
 /* GENERATED DESIGN FOUNDATION: edit canonical.json, then build.py. */
@@ -541,7 +541,7 @@ WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
 ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 */
-const RaspisonIcon=(()=>{const paths=Object.freeze({"calendar":"<path d=\"M8 2v4\" /><path d=\"M16 2v4\" /><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\" /><path d=\"M3 10h18\" />","clock":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><polyline points=\"12 6 12 12 16 14\" />","chart-no-axes-column":"<line x1=\"18\" x2=\"18\" y1=\"20\" y2=\"10\" /><line x1=\"12\" x2=\"12\" y1=\"20\" y2=\"4\" /><line x1=\"6\" x2=\"6\" y1=\"20\" y2=\"14\" />","share-2":"<circle cx=\"18\" cy=\"5\" r=\"3\" /><circle cx=\"6\" cy=\"12\" r=\"3\" /><circle cx=\"18\" cy=\"19\" r=\"3\" /><line x1=\"8.59\" x2=\"15.42\" y1=\"13.51\" y2=\"17.49\" /><line x1=\"15.41\" x2=\"8.59\" y1=\"6.51\" y2=\"10.49\" />","check":"<path d=\"M20 6 9 17l-5-5\" />","menu":"<line x1=\"4\" x2=\"20\" y1=\"12\" y2=\"12\" /><line x1=\"4\" x2=\"20\" y1=\"6\" y2=\"6\" /><line x1=\"4\" x2=\"20\" y1=\"18\" y2=\"18\" />","globe":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\" /><path d=\"M2 12h20\" />","qr-code":"<rect width=\"5\" height=\"5\" x=\"3\" y=\"3\" rx=\"1\" /><rect width=\"5\" height=\"5\" x=\"16\" y=\"3\" rx=\"1\" /><rect width=\"5\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\" /><path d=\"M21 16h-3a2 2 0 0 0-2 2v3\" /><path d=\"M21 21v.01\" /><path d=\"M12 7v3a2 2 0 0 1-2 2H7\" /><path d=\"M3 12h.01\" /><path d=\"M12 3h.01\" /><path d=\"M12 16v.01\" /><path d=\"M16 12h1\" /><path d=\"M21 12v.01\" /><path d=\"M12 21v-1\" />","languages":"<path d=\"m5 8 6 6\" /><path d=\"m4 14 6-6 2-3\" /><path d=\"M2 5h12\" /><path d=\"M7 2h1\" /><path d=\"m22 22-5-10-5 10\" /><path d=\"M14 18h6\" />","sun-moon":"<path d=\"M12 8a2.83 2.83 0 0 0 4 4 4 4 0 1 1-4-4\" /><path d=\"M12 2v2\" /><path d=\"M12 20v2\" /><path d=\"m4.9 4.9 1.4 1.4\" /><path d=\"m17.7 17.7 1.4 1.4\" /><path d=\"M2 12h2\" /><path d=\"M20 12h2\" /><path d=\"m6.3 17.7-1.4 1.4\" /><path d=\"m19.1 4.9-1.4 1.4\" />","user-round":"<circle cx=\"12\" cy=\"8\" r=\"5\" /><path d=\"M20 21a8 8 0 0 0-16 0\" />","list-ordered":"<path d=\"M10 12h11\" /><path d=\"M10 18h11\" /><path d=\"M10 6h11\" /><path d=\"M4 10h2\" /><path d=\"M4 6h1v4\" /><path d=\"M6 18H4c0-1 2-2 2-3s-1-1.5-2-1\" />","download":"<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /><polyline points=\"7 10 12 15 17 10\" /><line x1=\"12\" x2=\"12\" y1=\"15\" y2=\"3\" />","copy":"<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\" /><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\" />","chevron-right":"<path d=\"m9 18 6-6-6-6\" />","school":"<path d=\"M14 22v-4a2 2 0 1 0-4 0v4\" /><path d=\"m18 10 4 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8l4-2\" /><path d=\"M18 5v17\" /><path d=\"m4 6 8-4 8 4\" /><path d=\"M6 5v17\" /><circle cx=\"12\" cy=\"9\" r=\"2\" />","contact":"<path d=\"M16 2v2\" /><path d=\"M7 22v-2a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2\" /><path d=\"M8 2v2\" /><circle cx=\"12\" cy=\"11\" r=\"3\" /><rect x=\"3\" y=\"4\" width=\"18\" height=\"18\" rx=\"2\" />","phone":"<path d=\"M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z\" />","mail":"<rect width=\"20\" height=\"16\" x=\"2\" y=\"4\" rx=\"2\" /><path d=\"m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7\" />","map-pin":"<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\" /><circle cx=\"12\" cy=\"10\" r=\"3\" />","calendar-days":"<path d=\"M8 2v4\" /><path d=\"M16 2v4\" /><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\" /><path d=\"M3 10h18\" /><path d=\"M8 14h.01\" /><path d=\"M12 14h.01\" /><path d=\"M16 14h.01\" /><path d=\"M8 18h.01\" /><path d=\"M12 18h.01\" /><path d=\"M16 18h.01\" />","calendar-1":"<path d=\"M11 14h1v4\" /><path d=\"M16 2v4\" /><path d=\"M3 10h18\" /><path d=\"M8 2v4\" /><rect x=\"3\" y=\"4\" width=\"18\" height=\"18\" rx=\"2\" />","ellipsis":"<circle cx=\"12\" cy=\"12\" r=\"1\" /><circle cx=\"19\" cy=\"12\" r=\"1\" /><circle cx=\"5\" cy=\"12\" r=\"1\" />","arrow-left":"<path d=\"m12 19-7-7 7-7\" /><path d=\"M19 12H5\" />","arrow-right":"<path d=\"M5 12h14\" /><path d=\"m12 5 7 7-7 7\" />","list-checks":"<path d=\"m3 17 2 2 4-4\" /><path d=\"m3 7 2 2 4-4\" /><path d=\"M13 6h8\" /><path d=\"M13 12h8\" /><path d=\"M13 18h8\" />","x":"<path d=\"M18 6 6 18\" /><path d=\"m6 6 12 12\" />","settings":"<path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\" /><circle cx=\"12\" cy=\"12\" r=\"3\" />","chevron-left":"<path d=\"m15 18-6-6 6-6\" />","chevron-down":"<path d=\"m6 9 6 6 6-6\" />"});return (name,cls='')=>{if(!Object.hasOwn(paths,name))throw new Error('Unknown icon: '+name);return '<svg data-lucide="'+name+'"'+(cls?' class="'+cls+'"':'')+' viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+paths[name]+'</svg>'}})();
+const RaspisonIcon=(()=>{const paths=Object.freeze({"refresh-cw":"<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M3 21v-5h5\"/>","calendar":"<path d=\"M8 2v4\" /><path d=\"M16 2v4\" /><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\" /><path d=\"M3 10h18\" />","clock":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><polyline points=\"12 6 12 12 16 14\" />","chart-no-axes-column":"<line x1=\"18\" x2=\"18\" y1=\"20\" y2=\"10\" /><line x1=\"12\" x2=\"12\" y1=\"20\" y2=\"4\" /><line x1=\"6\" x2=\"6\" y1=\"20\" y2=\"14\" />","share-2":"<circle cx=\"18\" cy=\"5\" r=\"3\" /><circle cx=\"6\" cy=\"12\" r=\"3\" /><circle cx=\"18\" cy=\"19\" r=\"3\" /><line x1=\"8.59\" x2=\"15.42\" y1=\"13.51\" y2=\"17.49\" /><line x1=\"15.41\" x2=\"8.59\" y1=\"6.51\" y2=\"10.49\" />","check":"<path d=\"M20 6 9 17l-5-5\" />","menu":"<line x1=\"4\" x2=\"20\" y1=\"12\" y2=\"12\" /><line x1=\"4\" x2=\"20\" y1=\"6\" y2=\"6\" /><line x1=\"4\" x2=\"20\" y1=\"18\" y2=\"18\" />","globe":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\" /><path d=\"M2 12h20\" />","qr-code":"<rect width=\"5\" height=\"5\" x=\"3\" y=\"3\" rx=\"1\" /><rect width=\"5\" height=\"5\" x=\"16\" y=\"3\" rx=\"1\" /><rect width=\"5\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\" /><path d=\"M21 16h-3a2 2 0 0 0-2 2v3\" /><path d=\"M21 21v.01\" /><path d=\"M12 7v3a2 2 0 0 1-2 2H7\" /><path d=\"M3 12h.01\" /><path d=\"M12 3h.01\" /><path d=\"M12 16v.01\" /><path d=\"M16 12h1\" /><path d=\"M21 12v.01\" /><path d=\"M12 21v-1\" />","languages":"<path d=\"m5 8 6 6\" /><path d=\"m4 14 6-6 2-3\" /><path d=\"M2 5h12\" /><path d=\"M7 2h1\" /><path d=\"m22 22-5-10-5 10\" /><path d=\"M14 18h6\" />","sun-moon":"<path d=\"M12 8a2.83 2.83 0 0 0 4 4 4 4 0 1 1-4-4\" /><path d=\"M12 2v2\" /><path d=\"M12 20v2\" /><path d=\"m4.9 4.9 1.4 1.4\" /><path d=\"m17.7 17.7 1.4 1.4\" /><path d=\"M2 12h2\" /><path d=\"M20 12h2\" /><path d=\"m6.3 17.7-1.4 1.4\" /><path d=\"m19.1 4.9-1.4 1.4\" />","user-round":"<circle cx=\"12\" cy=\"8\" r=\"5\" /><path d=\"M20 21a8 8 0 0 0-16 0\" />","list-ordered":"<path d=\"M10 12h11\" /><path d=\"M10 18h11\" /><path d=\"M10 6h11\" /><path d=\"M4 10h2\" /><path d=\"M4 6h1v4\" /><path d=\"M6 18H4c0-1 2-2 2-3s-1-1.5-2-1\" />","download":"<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /><polyline points=\"7 10 12 15 17 10\" /><line x1=\"12\" x2=\"12\" y1=\"15\" y2=\"3\" />","copy":"<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\" /><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\" />","chevron-right":"<path d=\"m9 18 6-6-6-6\" />","school":"<path d=\"M14 22v-4a2 2 0 1 0-4 0v4\" /><path d=\"m18 10 4 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8l4-2\" /><path d=\"M18 5v17\" /><path d=\"m4 6 8-4 8 4\" /><path d=\"M6 5v17\" /><circle cx=\"12\" cy=\"9\" r=\"2\" />","contact":"<path d=\"M16 2v2\" /><path d=\"M7 22v-2a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2\" /><path d=\"M8 2v2\" /><circle cx=\"12\" cy=\"11\" r=\"3\" /><rect x=\"3\" y=\"4\" width=\"18\" height=\"18\" rx=\"2\" />","phone":"<path d=\"M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z\" />","mail":"<rect width=\"20\" height=\"16\" x=\"2\" y=\"4\" rx=\"2\" /><path d=\"m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7\" />","map-pin":"<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\" /><circle cx=\"12\" cy=\"10\" r=\"3\" />","calendar-days":"<path d=\"M8 2v4\" /><path d=\"M16 2v4\" /><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\" /><path d=\"M3 10h18\" /><path d=\"M8 14h.01\" /><path d=\"M12 14h.01\" /><path d=\"M16 14h.01\" /><path d=\"M8 18h.01\" /><path d=\"M12 18h.01\" /><path d=\"M16 18h.01\" />","calendar-1":"<path d=\"M11 14h1v4\" /><path d=\"M16 2v4\" /><path d=\"M3 10h18\" /><path d=\"M8 2v4\" /><rect x=\"3\" y=\"4\" width=\"18\" height=\"18\" rx=\"2\" />","ellipsis":"<circle cx=\"12\" cy=\"12\" r=\"1\" /><circle cx=\"19\" cy=\"12\" r=\"1\" /><circle cx=\"5\" cy=\"12\" r=\"1\" />","arrow-left":"<path d=\"m12 19-7-7 7-7\" /><path d=\"M19 12H5\" />","arrow-right":"<path d=\"M5 12h14\" /><path d=\"m12 5 7 7-7 7\" />","list-checks":"<path d=\"m3 17 2 2 4-4\" /><path d=\"m3 7 2 2 4-4\" /><path d=\"M13 6h8\" /><path d=\"M13 12h8\" /><path d=\"M13 18h8\" />","x":"<path d=\"M18 6 6 18\" /><path d=\"m6 6 12 12\" />","settings":"<path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\" /><circle cx=\"12\" cy=\"12\" r=\"3\" />","chevron-left":"<path d=\"m15 18-6-6 6-6\" />","chevron-down":"<path d=\"m6 9 6 6 6-6\" />"});return (name,cls='')=>{if(!Object.hasOwn(paths,name))throw new Error('Unknown icon: '+name);return '<svg data-lucide="'+name+'"'+(cls?' class="'+cls+'"':'')+' viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+paths[name]+'</svg>'}})();
 </script>
 <script id="control-role-api">
 function controlRole(element,role,part,variant){
@@ -1324,7 +1324,7 @@ const Design=Object.freeze({
 :root[data-ux-context=C] #app .uxr1-weather-point{white-space:normal;flex-wrap:wrap;max-width:100%;}
 #app .day-weather-caption{font-size:.875rem;color:var(--r2-muted);overflow-wrap:anywhere;}
 </style>
-<meta name="ds04-release" content="NETWORK-N01-RELEASE01-RC1.5-CINEMA03"><meta name="robots" content="noindex,nofollow"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icons/apple-touch-icon-db3c7a6275e9.png"><link rel="icon" href="./icons/favicon-32-f44a7926e69d.png"><style id="ds04-delivery">/* Delivery controls only; existing Carbon semantic tokens. */
+<meta name="ds04-release" content="NETWORK-N01-RELEASE01-RC1.6-P2REF01"><meta name="robots" content="noindex,nofollow"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icons/apple-touch-icon-db3c7a6275e9.png"><link rel="icon" href="./icons/favicon-32-f44a7926e69d.png"><style id="ds04-delivery">/* Delivery controls only; existing Carbon semantic tokens. */
 
 @media(max-height:480px){:root{--dg-rhythm-section:var(--dg-rhythm-item);--dg-rhythm-module:var(--dg-rhythm-item);}}
 
@@ -2864,7 +2864,7 @@ function showQrDialog(back){const p=node('div',null,'ds04-panel'),q=node('div',n
 // MENU04: presentation only; durable changes are admitted through App's existing coordinator.
 const MC={ru:['Приложение','Язык','Оформление','Режим','Школьный день','Время до школы','Номера уроков','Как в системе','Светлое','Тёмное','Ученик','Родитель','Учебные дни и каникулы','Число уроков по предметам','Календарь','Учебное время','Поделиться','Отправить ссылку','Копировать','Показать адрес','Скрыть','Личные изменения не передаются.','Ссылка недоступна.','Другое…','Выбрать','мин','Дорога и запас до начала занятий.','Отмена','Применить','Расписание и отметки сохранятся.','Не удалось сохранить.','Повторить','Проверить сохранение','Результат сохранения неизвестен.','Настройки изменились. Выберите значение снова.','Настроим под себя','К расписанию','6 класс · 2026/27','До каникул — {n} учебных дней.','Уже позади {n} уроков. А сколько математики?','Ближайшие каникулы — {n} дней.','Сколько времени занимает обучение в разных странах?','Время начала для расчёта не подтверждено.','Введите целое число минут от 1 до {n}.','Не сохранять изменения?','Остаться','Не сохранять','Сохраняем…','Установить приложение','До конца года — {n} учебных дней.'],uk:['Застосунок','Мова','Оформлення','Режим','Шкільний день','Час до школи','Номери уроків','Як у системі','Світле','Темне','Учень','Батько / мати','Навчальні дні й канікули','Кількість уроків за предметами','Календар','Навчальний час','Поділитися','Надіслати посилання','Копіювати','Показати адресу','Приховати','Особисті зміни не передаються.','Посилання недоступне.','Інше…','Обрати','хв','Дорога й запас до початку занять.','Скасувати','Застосувати','Розклад і позначки збережуться.','Не вдалося зберегти.','Повторити','Перевірити збереження','Результат збереження невідомий.','Налаштування змінилися. Оберіть значення знову.','Налаштуємо під себе','До розкладу','6 клас · 2026/27','До канікул — {n} навчальних днів.','Позаду {n} уроків. А скільки математики?','Найближчі канікули — {n} днів.','Скільки часу займає навчання в різних країнах?','Час початку для розрахунку не підтверджено.','Введіть ціле число хвилин від 1 до {n}.','Не зберігати зміни?','Залишитися','Не зберігати','Зберігаємо…','Встановити застосунок','До кінця року — {n} навчальних днів.'],ka:['აპი','ენა','გაფორმება','რეჟიმი','სასკოლო დღე','დრო სკოლამდე','გაკვეთილების ნომრები','როგორც სისტემაში','ღია','მუქი','მოსწავლე','მშობელი','სასწავლო დღეები და არდადეგები','გაკვეთილების რაოდენობა საგნების მიხედვით','კალენდარი','სასწავლო დრო','გაზიარება','ბმულის გაგზავნა','კოპირება','მისამართის ჩვენება','დამალვა','პირადი ცვლილებები არ გადაიცემა.','ბმული მიუწვდომელია.','სხვა…','არჩევა','წთ','გზა და დროის მარაგი გაკვეთილების დაწყებამდე.','გაუქმება','გამოყენება','განრიგი და ნიშნები შენარჩუნდება.','შენახვა ვერ მოხერხდა.','ხელახლა ცდა','შენახვის შემოწმება','შენახვის შედეგი უცნობია.','პარამეტრები შეიცვალა. აირჩიეთ მნიშვნელობა თავიდან.','მოირგე აპი','განრიგზე გადასვლა','მე-6 კლასი · 2026/27','არდადეგებამდე {n} სასწავლო დღეა.','უკვე გავიდა {n} გაკვეთილი. რამდენი იყო მათემატიკის?','უახლოესი არდადეგები — {n} დღე.','რამდენი დრო ეთმობა სწავლას სხვადასხვა ქვეყანაში?','გამოთვლისთვის დაწყების დრო დადასტურებული არ არის.','შეიყვანეთ წუთების მთელი რიცხვი 1-დან {n}-მდე.','არ შევინახოთ ცვლილებები?','დარჩენა','არ შენახვა','ინახება…','აპის დაყენება','წლის ბოლომდე {n} სასწავლო დღეა.']};
 const mt=(i,n)=>MC[lang()][i].replace('{n}',String(n??''));
-const mi=Object.freeze({"lang":"languages","theme":"sun-moon","role":"user-round","clock":"clock","numbers":"list-ordered","calendar":"calendar","chart":"chart-no-axes-column","share":"share-2","download":"download","copy":"copy","qr":"qr-code","chevron":"chevron-right","school":"school","contacts":"contact","phone":"phone","mail":"mail","globe":"globe","pin":"map-pin"});
+const mi=Object.freeze({"lang":"languages","theme":"sun-moon","role":"user-round","clock":"clock","numbers":"list-ordered","calendar":"calendar","chart":"chart-no-axes-column","share":"share-2","download":"download","refresh":"refresh-cw","copy":"copy","qr":"qr-code","chevron":"chevron-right","school":"school","contacts":"contact","phone":"phone","mail":"mail","globe":"globe","pin":"map-pin"});
 function mg(k,cl='m-icon'){const e=node('span',null,cl);e.innerHTML=RaspisonIcon(mi[k]);return e;}
 function mbutton(text,fn,primary=false,icon=null){const b=button(text,fn,'m-button'+(primary?' m-primary':''));if(icon)b.prepend(mg(icon));return b;}
 function mlinkSignal(b,kind){b.dataset.destination=kind;const old=b.querySelector('.m-chevron');if(kind==='child'){if(!old)b.append(mg('chevron','m-icon m-chevron'));}else old?.remove();}
@@ -3000,8 +3000,9 @@ function showMenu(forceFallback=false,focusKey=null,feedback=''){
  r.append(mlink(mt(14),'calendar',()=>go('calendar'),'calendar'));
  if(!teacher){if(pref.adultMode){r.append(mlink(({ru:'Статистика',uk:'Статистика',ka:'სტატისტიკა'})[lang()]||'Статистика','chart',()=>go('year'),'year'));}else{r.append(mlink(({ru:'Учебный год',uk:'Навчальний рік',ka:'სასწავლო წელი'})[lang()]||'Учебный год','chart',()=>go('year'),'year'));}}
  if(teacher||pref.adultMode){const school=section(p);if(!teacher)school.append(mlink(t142Label('about'),'school',()=>{if(mIsOwner(c)&&!mLocked(c)&&!c.dirty)showT142('about');},'t142-about','child'));school.append(mlink(t142Label('contacts'),'contacts',()=>{if(mIsOwner(c)&&!mLocked(c)&&!c.dirty)showT142('contacts');},'t142-contacts','child'));p.insertBefore(school,z);}
+ if(app.manualRefreshAvailable()){const refresh=mlink(MatthewP2ReF.words(lang()).action,'refresh',()=>{if(!mIsOwner(c)||mLocked(c)||c.dirty)return;c.d.addEventListener('close',()=>setTimeout(()=>void app.manualRefresh(),0),{once:true});c.d.close();},'refresh','command');z.append(refresh);}
  if(secure){z.append(mlink(mt(16)==='Поделиться'?'Поделиться приложением':mt(16),'share',()=>showShare(false,()=>showMenu(false,'share')),'share','child'));if(routeNow()!=='standalone'){const i=mlink(routeNow()==='manual'?t('howInstall'):mt(48),'download',()=>install(false,()=>showMenu(false,'install')),'install',routeNow()==='manual'?'child':'command');i.dataset.menuInstall='';z.append(i);}}
- if(!z.children.length)z.remove();const foot=node('footer',null,'m-footer');foot.className='family-sign';foot.innerHTML='<span>REL01 RC1.5 CINEMA03</span><span>Matthew <b>EDU</b></span>';p.append(status,foot);
+ if(!z.children.length)z.remove();const foot=node('footer',null,'m-footer');foot.className='family-sign';foot.innerHTML='<span>REL01 RC1.6 P2REF01</span><span>Matthew <b>EDU</b></span>';p.append(status,foot);
  const d=menuDialog(t('menu'),p,'root');if(!d)return;c=mContext(d,p,status);language.bindRegister();if(focusKey){const f=d.querySelector('[data-field="'+focusKey+'"],[data-menu-key="'+focusKey+'"]');if(f&&!globalThis.AndroidUX01?.focus(f))f.focus({preventScroll:true});}return d;
 }
 function lockDraft(c,panel,cancel){c.dirty=true;for(const e of c.d.querySelectorAll('button,select,input'))if(!panel.contains(e)&&!e.classList.contains('ds04-close'))e.disabled=true;const close=c.d.querySelector('.ds04-close');const ask=()=>{if(mLocked(c))return;let confirm=panel.querySelector('.m-discard');if(confirm)return;confirm=node('div',null,'m-discard m-editor');confirm.append(node('p',mt(44),'m-note'));const a=node('div',null,'m-actions');a.append(mbutton(mt(45),()=>confirm.remove()),mbutton(mt(46),()=>{c.dirty=false;c.d.close()},true));confirm.append(a);panel.append(confirm);};c.discard=ask;close.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();ask();},true);}
@@ -4507,6 +4508,117 @@ react/cjs/react-jsx-runtime.production.js:
    * LICENSE file in the root directory of this source tree.
    *)
 */
+</script><style id="matthew-p2ref-css">/* Matthew P2ReF — overlay only; never displaces schedule or adds a persistent control. */
+.p2ref-indicator{position:fixed;z-index:50;inset-inline:0;top:max(env(safe-area-inset-top),0px);display:flex;justify-content:center;pointer-events:none;transform:translateY(var(--p2ref-y,48px));padding-inline:1rem}
+.p2ref-indicator[hidden]{display:none!important}
+.p2ref-pill{display:flex;align-items:center;justify-content:center;gap:.5rem;max-width:min(100%,26rem);min-width:2.5rem;min-height:2.5rem;padding:.5rem;border-radius:1.5rem;background:var(--r2-bg,Canvas);color:var(--r2-fg,CanvasText);border:1px solid var(--r2-line,GrayText);box-shadow:0 2px 10px #0002;font:inherit;box-sizing:border-box}
+.p2ref-icon{flex:none;width:1.25rem;height:1.25rem;display:grid;place-items:center}
+.p2ref-icon svg{width:100%;height:100%}
+.p2ref-message{font-size:.875rem;line-height:1.3;overflow-wrap:anywhere;padding-inline-end:.25rem}
+.p2ref-message[hidden]{display:none}
+.p2ref-indicator[data-state=busy] .p2ref-icon{animation:p2ref-spin .85s linear infinite}
+@keyframes p2ref-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.p2ref-indicator[data-state=busy] .p2ref-icon{animation:none}}
+.p2ref-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+</style><script id="matthew-p2ref">/* Matthew P2ReF 1.0 — product-independent touch gesture, visual states and single-flight.
+ * Host supplies canStart(), contextKey(), refresh() -> {status:changed|unchanged|partial|failed|cancelled}.
+ * No fetch, storage, reload, product rules or external dependencies in this module.
+ */
+(function(scope){
+  'use strict';
+  const PHRASES={
+    ru:{action:'Обновить',busy:'Обновляем…',changed:'Обновлено',unchanged:'Данные актуальны',partial:'Не всё удалось обновить',failed:'Не удалось обновить. Сохранённые данные доступны.'},
+    uk:{action:'Оновити',busy:'Оновлюємо…',changed:'Оновлено',unchanged:'Дані актуальні',partial:'Не все вдалося оновити',failed:'Не вдалося оновити. Збережені дані доступні.'},
+    ka:{action:'განახლება',busy:'განახლება…',changed:'განახლდა',unchanged:'მონაცემები განახლებულია',partial:'ყველა მონაცემის განახლება ვერ მოხერხდა',failed:'განახლება ვერ მოხერხდა. შენახული მონაცემები ხელმისაწვდომია.'}
+  };
+  const words=lang=>PHRASES[lang]||PHRASES.ru;
+  const icons={pull:'<path d="M12 5v14m-6-6 6 6 6-6"/>',ready:'<path d="M12 19V5m-6 6 6-6 6 6"/>',busy:'<path d="M21 12a9 9 0 1 1-9-9"/>',ok:'<path d="m5 12 4 4L19 6"/>',error:'<path d="M12 8v5m0 3h.01"/><circle cx="12" cy="12" r="9"/>'};
+  function install({root,canStart,canTrack=canStart,contextKey,refresh,lang=()=>root.ownerDocument.documentElement.lang,standalone=()=>scope.matchMedia('(display-mode: standalone)').matches||scope.navigator.standalone===true,icon,labels=words,threshold=72,allowTarget=()=>false}){
+    const doc=root.ownerDocument,win=doc.defaultView,ctl=new AbortController();
+    const listen=(o,n,fn,opts={})=>o.addEventListener(n,fn,{...opts,signal:ctl.signal});
+    const hint=doc.createElement('div'),pill=doc.createElement('div'),pic=doc.createElement('span'),message=doc.createElement('span'),live=doc.createElement('div');
+    hint.className='p2ref-indicator';hint.hidden=true;hint.setAttribute('aria-hidden','true');
+    pill.className='p2ref-pill';pic.className='p2ref-icon';message.className='p2ref-message';pill.append(pic,message);hint.append(pill);
+    live.className='p2ref-sr';live.setAttribute('role','status');live.setAttribute('aria-live','polite');live.setAttribute('aria-atomic','true');doc.body.append(hint,live);
+    let gesture=null,task=null,finishTimer=0,triggerTimer=0,suppressUntil=0,disposed=false,context=null;
+    function show(state,progress=1,txt=''){
+      clearTimeout(finishTimer);
+      hint.hidden=false;hint.dataset.state=state;hint.style.setProperty('--p2ref-y',String(Math.min(48,12+36*progress))+'px');
+      pic.innerHTML=icon?.(state)||'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">'+icons[state]+'</svg>';
+      message.textContent=txt;message.hidden=!txt;
+    }
+    function hide(){clearTimeout(finishTimer);hint.hidden=true;delete hint.dataset.state;message.textContent='';}
+    function cancel(){if(gesture){if(gesture.claimed)suppressUntil=win.performance.now()+400;gesture=null;if(!task)hide();}}
+    function abandon(){cancel();clearTimeout(triggerTimer);if(!task)hide();}
+    function atTop(target){
+      if((win.visualViewport?.scale||1)>1.01||Math.abs(doc.scrollingElement?.scrollTop||0)>1)return false;
+      for(let n=target;n&&n!==doc.body;n=n.parentElement){
+        if(n===doc.scrollingElement)continue;
+        const c=win.getComputedStyle(n);
+        if(/auto|scroll|overlay/.test(c.overflowY)&&n.scrollHeight>n.clientHeight+1)return false;
+        if(Math.abs(n.scrollTop)>1)return false;
+      }
+      return true;
+    }
+    function eligible(t){return t&&root.contains(t)&&(allowTarget(t)||!t.closest('a,button,input,select,textarea,[contenteditable],[role="button"],[role="switch"],[data-safe-tap],dialog,[data-p2ref-exclude],.net-swipe,.day-overflow-zone'));}
+    function start(e){
+      if(e.touches.length!==1){cancel();return;}if(!gesture)suppressUntil=0;if(gesture||task||!standalone()||!canTrack()||!eligible(e.target)||!atTop(e.target))return;
+      const p=e.touches[0];if(p.clientX<24||p.clientX>win.innerWidth-24||p.clientY<24||p.clientY>win.innerHeight-32)return;
+      gesture={id:p.identifier,x:p.clientX,y:p.clientY,key:contextKey(),claimed:false,distance:0,target:e.target};hide();
+    }
+    function move(e){
+      const g=gesture;if(!g)return;
+      if(e.touches.length!==1||!canTrack()||g.key!==contextKey()||!g.target.isConnected||!atTop(g.target)){cancel();return;}
+      const p=e.touches[0];if(p.identifier!==g.id){cancel();return;}
+      const dx=p.clientX-g.x,dy=p.clientY-g.y;
+      if(!g.claimed){
+        if(Math.hypot(dx,dy)<=8)return;
+        if(dy<=0||dy<1.5*Math.abs(dx)||!e.cancelable){cancel();return;}
+        g.claimed=true;
+      }
+      if(dy<=0||dy<Math.abs(dx)||!e.cancelable){cancel();return;}
+      e.preventDefault();g.distance=dy;
+      show(dy>=threshold?'ready':'pull',Math.min(1,dy/threshold));
+    }
+    function end(e){
+      const g=gesture;if(!g)return;gesture=null;
+      if(g.claimed)suppressUntil=win.performance.now()+400;
+      const p=[...e.changedTouches].find(t=>t.identifier===g.id);
+      const ready=g.claimed&&p&&e.touches.length===0&&p.clientY-g.y>=threshold&&p.clientY-g.y>=Math.abs(p.clientX-g.x)&&g.key===contextKey()&&canTrack();
+      if(!ready){hide();return;}
+      if(e.cancelable)e.preventDefault();
+      // Existing host click/pointer settlement and navigation must finish first.
+      triggerTimer=win.setTimeout(()=>{if(g.key===contextKey()&&canStart())void run();else hide();},0);
+    }
+    function run(){
+      if(task)return task;
+      if(disposed||!canStart()){hide();return Promise.resolve({status:'cancelled'});}
+      context=contextKey();const w=labels(lang());live.textContent=w.busy;show('busy');
+      task=Promise.resolve().then(refresh).catch(()=>({status:'failed'})).then(result=>{
+        const status=['changed','unchanged','partial','failed','cancelled'].includes(result?.status)?result.status:'failed';
+        if(!disposed&&!doc.hidden&&context===contextKey()&&canTrack()&&status!=='cancelled'){
+          const t=labels(lang())[status];live.textContent=t;
+          if(status==='partial'||status==='failed'){show('error',1,t);finishTimer=win.setTimeout(hide,3500);}
+          else{show('ok');finishTimer=win.setTimeout(hide,550);}
+        }else if(!disposed){hide();live.textContent='';}
+        return {...result,status};
+      }).finally(()=>{task=null;});
+      return task;
+    }
+    // Touch listeners are scoped to this surface. Native browser refresh remains intact in tabs.
+    if(standalone()){
+    listen(root,'touchstart',start,{passive:true});listen(root,'touchmove',move,{passive:false});listen(win,'touchend',end,{passive:false});listen(win,'touchcancel',abandon,{passive:true});
+    listen(win,'touchstart',e=>{if(e.touches.length>1)abandon();},{capture:true,passive:true});
+    listen(win,'pointerdown',e=>{if(e.pointerType==='mouse')suppressUntil=0;},{capture:true,passive:true});
+    listen(win,'click',e=>{if(win.performance.now()<suppressUntil&&root.contains(e.target)&&e.detail!==0){e.preventDefault();e.stopImmediatePropagation();}},{capture:true});
+    listen(win,'scroll',()=>{if(gesture&&!atTop(gesture.target))cancel();},{capture:true,passive:true});
+    }
+    listen(win,'resize',abandon,{passive:true});listen(win,'orientationchange',abandon);listen(win,'blur',abandon);listen(doc,'visibilitychange',()=>{if(doc.hidden){abandon();hide();live.textContent='';}});
+    listen(doc,'keydown',e=>{if(e.key==='Escape')abandon();});
+    return Object.freeze({run,cancel:abandon,get busy(){return !!task},get tracking(){return !!gesture},destroy(){disposed=true;ctl.abort();abandon();hide();hint.remove();live.remove();}});
+  }
+  scope.MatthewP2ReF=Object.freeze({install,words});
+})(globalThis);
 </script><script>(()=>{// Shared deterministic day-state engine. Original slot is stable identity.
 const RELEASE='SCHOOL-UI-05-R5.30';
 const validTime=t=>typeof t==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t);
@@ -4562,12 +4674,23 @@ const str={ru:{cancel:'Отменить',restore:'Вернуть',question:'Сд
 const word=(k,lang)=> (str[lang]||str.ru)[k];
 const validRecord=(r,date)=>r&&r.date===date&&r.sourceRelease===RELEASE&&Number.isSafeInteger(r.revision)&&r.revision>0&&r.draft&&Array.isArray(r.draft.operations);
 function record(base){const r=saved[base.date];if(!validRecord(r,base.date))return null;try{project(base,r.draft);return r}catch{return null}}
-function store(date,r){if(r)saved[date]=r;else delete saved[date];try{localStorage.setItem(STORE,JSON.stringify(saved));}catch{}}
-async function api(path,options={}){const reading=/^day\?date=\d{4}-\d{2}-\d{2}$/.test(path)&&(!options.method||options.method==='GET');if(!teacherHost&&(!readerHost||!reading))throw Error('network route denied');const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),4500);try{return await fetch(new URL('/api/'+path,TEACHER_ORIGIN),{...options,credentials:teacherHost?'same-origin':'omit',cache:'no-store',redirect:'error',signal:controller.signal});}finally{clearTimeout(timer)}}
-async function getSession(force=false){if(!teacherHost)return;if(sessionPull)return sessionPull;if(!force&&Date.now()-lastSession<30000)return;lastSession=Date.now();const epoch=sessionEpoch;sessionPull=(async()=>{try{const r=await api('session');if(!r.ok)throw Error();const x=await r.json();if(typeof x.teacher!=='boolean')throw Error();if(epoch!==sessionEpoch)return;online=true;setSession(x.teacher);}catch{if(epoch===sessionEpoch)sessionUnavailable();}finally{sessionPull=null}})();return sessionPull;}
-async function pull(date,force=false){if(requests.has(date))return requests.get(date);if(!force&&Date.now()-(lastPull.get(date)||0)<30000)return;lastPull.set(date,Date.now());const task=(async()=>{try{const r=await api('day?date='+encodeURIComponent(date));if(!r.ok)throw Error();const x=await r.json();if(x.date!==date||!(x.state===null||validRecord(x.state,date)))return;const old=saved[date];if(x.state&&old&&x.state.revision<old.revision)return;if(JSON.stringify(old??null)!==JSON.stringify(x.state)){store(date,x.state);rerender();}online=true;}catch{online=false;}finally{requests.delete(date)}})();requests.set(date,task);return task;}
-function attach(refresh){rerender=refresh;void getSession(true);window.addEventListener('offline',()=>{sessionEpoch++;sessionUnavailable()});window.addEventListener('online',()=>{void getSession(true);if(selected)void pull(selected,true)});document.addEventListener('visibilitychange',()=>{if(!document.hidden){void getSession(true);if(selected)void pull(selected,true)}});window.addEventListener('storage',e=>{if(e.key===STORE){try{saved=JSON.parse(e.newValue||'{}');rerender()}catch{}}});setInterval(()=>{if(!document.hidden){void getSession();if(selected)void pull(selected,true)}},30000);}
+function store(date,r){if(r)saved[date]=r;else delete saved[date];try{localStorage.setItem(STORE,JSON.stringify(saved));return true;}catch{return false;}}
+async function api(path,options={},json=false){const reading=/^day\?date=\d{4}-\d{2}-\d{2}$/.test(path)&&(!options.method||options.method==='GET');if(!teacherHost&&(!readerHost||!reading))throw Error('network route denied');const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),4500);try{const r=await fetch(new URL('/api/'+path,TEACHER_ORIGIN),{...options,credentials:teacherHost?'same-origin':'omit',cache:'no-store',redirect:'error',signal:controller.signal});if(!json)return r;if(!r.ok)throw Error('HTTP '+r.status);return await r.json();}finally{clearTimeout(timer)}}
+async function getSession(force=false){if(!teacherHost)return 'skipped';if(sessionPull)return sessionPull;if(!force&&Date.now()-lastSession<30000)return 'skipped';lastSession=Date.now();const epoch=sessionEpoch;sessionPull=(async()=>{try{const x=await api('session',{},true);if(typeof x.teacher!=='boolean')throw Error('invalid session');if(epoch!==sessionEpoch)return 'failed';online=true;const changed=x.teacher!==teacher;setSession(x.teacher);return changed?'changed':'unchanged';}catch{if(epoch===sessionEpoch)sessionUnavailable();return 'failed';}finally{sessionPull=null}})();return sessionPull;}
+let baseForDate=null,volatileConfirmed=false;
+function fingerprint(r){return r?JSON.stringify([r.date,r.sourceRelease,r.revision,r.updatedAt??null,r.draft?.manual,Array.isArray(r.draft?.operations)?r.draft.operations.map(op=>[op?.slot,op?.mode]):null]):'null';}
+async function pull(date,force=false){if(!readerHost&&!teacherHost)return 'skipped';if(requests.has(date))return requests.get(date);if(!force&&Date.now()-(lastPull.get(date)||0)<30000)return 'skipped';lastPull.set(date,Date.now());const before=fingerprint(saved[date]);const task=(async()=>{try{
+ const x=await api('day?date='+encodeURIComponent(date),{},true);if(x.date!==date||!(x.state===null||validRecord(x.state,date)))throw Error('invalid record');
+ if(x.state){const base=baseForDate?.(date);if(!base)throw Error('base unavailable');project(base,x.state.draft);}
+ const old=saved[date],current=fingerprint(old),incoming=fingerprint(x.state);
+ if(x.state&&old&&(x.state.revision<old.revision||x.state.revision===old.revision&&current!==incoming))throw Error('stale or inconsistent revision');
+ if(x.state===null&&current!==before)throw Error('concurrent state');
+ online=true;if(current===incoming){if(volatileConfirmed){volatileConfirmed=!store(date,x.state);return volatileConfirmed?'partial':'unchanged';}return 'unchanged';}const durable=store(date,x.state);volatileConfirmed=!durable;rerender('confirmed');return durable?'changed':'partial';
+ }catch{online=false;return 'failed';}finally{requests.delete(date)}})();requests.set(date,task);return task;}
+function attach(refresh,base){rerender=refresh;baseForDate=base;void getSession(true);window.addEventListener('offline',()=>{sessionEpoch++;sessionUnavailable()});window.addEventListener('online',()=>{void getSession(true);if(selected)void pull(selected,true)});document.addEventListener('visibilitychange',()=>{if(!document.hidden){void getSession(true);if(selected)void pull(selected,true)}});window.addEventListener('storage',e=>{if(e.key===STORE){try{const v=JSON.parse(e.newValue||'{}');if(v&&typeof v==='object'&&!Array.isArray(v)){saved=v;rerender('confirmed')}}catch{}}});setInterval(()=>{if(!document.hidden){void getSession();if(selected)void pull(selected,true)}},30000);}
 function observe(date,dates=[]){selected=date;for(const d of new Set([date,...dates]))void pull(d);}
+async function verify(dates){if(!readerHost&&!teacherHost)return [];return Promise.all([...new Set(dates)].map(d=>pull(d,true)).concat(teacherHost?[getSession(true)]:[]));}
+function hasPendingWork(){return teacherContext()&&[...pending.values()].some(x=>x.busy||x.dirty||x.editing||x.open!==null||x.question!==null);}
 function decorate(base){const r=record(base);if(!r)return {rows:base.lessons,canceled:[],end:null,confirmed:false};const p=project(base,r.draft);return {...p,confirmed:true,revision:r.revision};}
 function entry(base){let x=pending.get(base.date);const r=record(base);if(!x){x={draft:structuredClone(r?.draft??initial(base)),revision:r?.revision??0,dirty:false,busy:false,editing:false,error:null,open:null,question:null};pending.set(base.date,x);}else if(!x.dirty&&!x.busy&&!x.editing&&x.revision!==(r?.revision??0)){x.draft=structuredClone(r?.draft??initial(base));x.revision=r?.revision??0;}return x;}
 const element=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;if(text!==undefined)e.textContent=text;return e;};
@@ -4609,7 +4732,7 @@ async function activateLink(){
  return activated;
 }
 async function initialContact(pending,firstContact){contact=firstContact;contactPending=pending;if(invitation){activationRunning=true;let activated=false;try{activated=await activateLink();}finally{activationRunning=false;if(!activated&&!teacherContext())contact?.(true,true);else reconcileContact();}return;}reconcileContact();void getSession();}
-const Network={attach,observe,decorate,teacherDay,indicator,activateLink,initialContact,isTeacherContext:teacherContext,isTeacher:()=>teacher,confirmedDates:()=>Object.keys(saved).filter(d=>validRecord(saved[d],d))};
+const Network={attach,observe,verify,hasPendingWork,available:()=>readerHost||teacherHost,decorate,teacherDay,indicator,activateLink,initialContact,isTeacherContext:teacherContext,isTeacher:()=>teacher,confirmedDates:()=>Object.keys(saved).filter(d=>validRecord(saved[d],d))};
 window.RaspisonNetwork=Network;
 
 
@@ -6248,7 +6371,7 @@ globalThis.Editor = (() => {
   let clock, renderedClock, pointerActive = false, pending = false;
   let statsContext=null;
   let commitBusy=false,saveError=null,externalPending=!!storageIssue,syncingState=false;
-  const operations=[];let draining=false, syncScheduled=false,pointerSettling=false,pointerEpoch=0;
+  const operations=[];let draining=false, syncScheduled=false,pointerSettling=false,pointerEpoch=0;let networkPresentationPending=false,manualWorking=false,readerFlight=null;
   const presentationPointers=new Set();
   let channel=null;try{channel=new BroadcastChannel('raspison.school-fork.personal.v2');}catch{}
   const landscape = matchMedia('(orientation: landscape)');
@@ -6357,15 +6480,26 @@ globalThis.Editor = (() => {
         if(!operations.length){commitBusy=false;applyBusy();if(ok&&!job.message&&notice.textContent===Locale.t('app.saving'))notice.textContent='';}
         job.resolve(ok);
       }
-    }finally{clearTimeout(busyTimer);draining=false;commitBusy=false;applyBusy();if(notice.textContent===waitText)notice.textContent='';if(externalPending)scheduleSync();}
+    }finally{clearTimeout(busyTimer);draining=false;commitBusy=false;applyBusy();if(notice.textContent===waitText)notice.textContent='';scheduleSync();}
   }
   function ownsPresentation(){return Editor.contextualActive()||commitBusy||inactive()||pointerActive||pointerSettling||!!document.querySelector('dialog[open]:not(#year-statistics)');}
+  function canPaintConfirmed(){return networkPresentationPending&&!manualWorking&&!globalThis.RaspisonNetwork?.hasPendingWork();}
   function scheduleSync(){
-    if(!externalPending||syncScheduled||syncingState||ownsPresentation())return;
-    syncScheduled=true;queueMicrotask(()=>{syncScheduled=false;void reconcileRead();});
+    if(syncScheduled||ownsPresentation()||(!canPaintConfirmed()&&(!externalPending||syncingState)))return;
+    syncScheduled=true;queueMicrotask(()=>{syncScheduled=false;if(ownsPresentation())return;
+      if(canPaintConfirmed()){networkPresentationPending=false;refresh();}
+      if(externalPending&&!syncingState)void reconcileRead();
+    });
   }
+  function confirmedChanged(){networkPresentationPending=true;scheduleSync();}
   function reconcileExternal(){externalPending=true;scheduleSync();}
-  async function reconcileRead(owner=null){
+  function reconcileRead(owner=null){
+    if(!owner&&readerFlight)return readerFlight;
+    const p=performRead(owner);
+    if(!owner){readerFlight=p;void p.then(result=>{if(readerFlight===p)readerFlight=null;if(result&&externalPending)scheduleSync();},()=>{if(readerFlight===p)readerFlight=null;});}
+    return p;
+  }
+  async function performRead(owner=null){
     const allowed=()=>owner?owner()&&!commitBusy&&!inactive()&&!pointerActive:!ownsPresentation();
     if(syncingState||!allowed())return null;
     syncingState=true;externalPending=false;const readRevision=revision;let failed=false;
@@ -6394,7 +6528,7 @@ globalThis.Editor = (() => {
       storageIssue=revision===null?(storageIssue||'warning.storageUnavailable'):'warning.storageUnverified';
       invalidateInformation();
     }
-    finally{syncingState=false;if(!failed&&externalPending)scheduleSync();}
+    finally{syncingState=false;if(!failed)scheduleSync();}
   }
   if(channel)channel.onmessage=()=>reconcileExternal();
   function choose(date) {
@@ -7050,7 +7184,7 @@ globalThis.Editor = (() => {
   }
   let networkAttached=false;
   function refresh() {
-    if(!networkAttached){networkAttached=true;globalThis.RaspisonNetwork?.attach(()=>refresh());}
+    if(!networkAttached){networkAttached=true;globalThis.RaspisonNetwork?.attach(kind=>kind==='confirmed'?confirmedChanged():refresh(),date=>resolved(date).networkBase);}
     if(statsContext&&globalThis.RaspisonNetwork?.isTeacherContext()){closeStatistics();return;}
     if(statsContext){updateStatistics();return;}
     if(Editor.isPlanning()){renderedClock=null;pending=true;return;}
@@ -7281,7 +7415,7 @@ globalThis.Editor = (() => {
     clearTimeout(timer);timer=undefined;
     if(inactive())return;
     try {
-      if(externalPending||!channel)reconcileExternal();
+      if(externalPending||!channel)reconcileExternal();scheduleSync();
       if(statsContext){updateStatistics();}
       else if(Editor.contextualActive()||commitBusy||pointerActive||pointerSettling||document.querySelector('dialog[open]')){if(!renderedClock){invalidateInformation(true);return;}pending=true;const info=captureInformation();syncPerspective(info);const current=root.querySelector('.operational');if(current&&current.innerHTML!==operational(resolved(selected),info).innerHTML)current.style.visibility='hidden';syncTemporalSurface(info);}
       else {pending=false;const previousLanguage=Locale.current;applyPresentation();if(previousLanguage!==Locale.current){warning=warningKey?Locale.t(warningKey):warningError?Locale.errorText(warningError):null;clearTimeout(toastTimer);notice.textContent='';refresh();}else refreshClock();}
@@ -7302,6 +7436,41 @@ globalThis.Editor = (() => {
     }else {presentationPointers.clear();}
     pointerActive=false;pointerSettling=true;const epoch=++pointerEpoch;
     setTimeout(()=>{if(epoch!==pointerEpoch)return;pointerSettling=false;scheduleSync();weatherPulse();if(pending&&!inactive())timedRefresh();},0);
+  }
+  function p2refContext(){return [selected,view(),preparationDate,Locale.current,!!globalThis.RaspisonNetwork?.isTeacherContext()].join('|');}
+  function p2refAvailable(){return !!globalThis.RaspisonNetwork?.available();}
+  function p2refTrack(){return p2refAvailable()&&!inactive()&&!statsContext&&!preparing()&&!Editor.contextualActive()&&!Editor.isPlanning()&&!commitBusy&&!document.querySelector('dialog[open]')&&!globalThis.RaspisonNetwork?.hasPendingWork();}
+  function p2refStart(){return p2refTrack()&&!pointerActive&&!pointerSettling&&(!syncingState||!!readerFlight);}
+  let versionCheckAt=-Infinity,versionCheck=null;
+  function checkPwaVersion(){
+    if(!navigator.serviceWorker||versionCheck||performance.now()-versionCheckAt<300000)return;
+    versionCheckAt=performance.now();versionCheck=Promise.resolve().then(()=>navigator.serviceWorker.getRegistration()).then(r=>r?.update()).catch(()=>{}).finally(()=>{versionCheck=null;});
+  }
+  async function performManualRefresh(){
+    if(!p2refStart()||manualWorking)return {status:'cancelled'};
+    manualWorking=true;try{
+    const context=p2refContext(),oldRev=revision;
+    const dates=view()==='week'?daysInWeek(selected).map(d=>d.date):[selected];
+    // Run in parallel. A network pull already started by observe/timer is joined by date.
+    // Weather (including rate limits / cache) and SW version discovery are independent.
+    checkPwaVersion();
+      let timerId;const localResult=Promise.race([reconcileRead(),new Promise(resolve=>{timerId=setTimeout(()=>resolve(null),5000);})]).finally(()=>clearTimeout(timerId));
+      const [local,remote]=await Promise.all([localResult,globalThis.RaspisonNetwork.verify(dates)]);
+      if(context!==p2refContext()||!p2refTrack())return {status:'cancelled'};
+      const canPaint=p2refStart();
+      if(!canPaint)return {status:'cancelled'};
+      {
+        const scroll=document.scrollingElement,top=scroll?.scrollTop||0;
+        if(networkPresentationPending){networkPresentationPending=false;refresh();if(context===p2refContext()&&scroll)scroll.scrollTop=top;}
+        else refreshClock();
+        weatherPulse();
+      }
+      const changed=revision!==oldRev||remote.includes('changed')||remote.includes('partial');
+      const failed=remote.filter(x=>x==='failed').length,partial=remote.includes('partial');
+      if(!remote.length||failed===remote.length)return {status:changed?'partial':'failed'};
+      if(!local||local.warning||failed||partial)return {status:'partial'};
+      return {status:changed?'changed':'unchanged'};
+    }catch{return {status:'failed'};}finally{manualWorking=false;scheduleSync();}
   }
   function activateView() {if(Editor.contextualBlocked(activateView))return;preparationDate=null;scheduleView=view()==='day'?'week':'day';refresh()}
   root.addEventListener('click',event=>{
@@ -7879,7 +8048,8 @@ function statAdult06Reflow(root,numbers,unit){
   statsClose.addEventListener('click',closeStatistics);
   statsDialog.addEventListener('cancel',e=>{e.preventDefault();closeStatistics();});
   statsDialog.addEventListener('close',()=>{if(!statsDialog.open)closeStatistics();});
-  window.App={select:choose,refresh,invalidatePresentation:requestWeekLayout,
+  const manualRefresh=MatthewP2ReF.install({root,canStart:p2refStart,canTrack:p2refTrack,contextKey:p2refContext,refresh:performManualRefresh,allowTarget:t=>!!t.closest('.week-grid .slot button.subject'),lang:()=>Locale.current,standalone:()=>p2refAvailable()&&(matchMedia('(display-mode: standalone)').matches||navigator.standalone===true)});
+  window.App={select:choose,refresh,invalidatePresentation:requestWeekLayout,manualRefresh:()=>manualRefresh.run(),manualRefreshAvailable:()=>p2refAvailable()&&!preparing()&&!globalThis.RaspisonNetwork?.hasPendingWork(),
     get revision(){return revision},commitMenu:(next,expected,setup)=>commit(next,'',expected,setup),readMenu:async owner=>{const result=await reconcileRead(owner);if(result)applyPresentation();return result;},
     menuAllowed:()=>!commitBusy&&!Editor.contextualActive()&&!statsContext&&!Editor.isPlanning()&&!document.querySelector('dialog[open]:not(.ds04-dialog)'),
     menuClosed:(key)=>{if(!document.querySelector('dialog[open]')&&!statsContext){timedRefresh();restoreLogicalFocus(key||'[data-action="settings"]');}},
@@ -7895,7 +8065,7 @@ function statAdult06Reflow(root,numbers,unit){
     },
   });
   document.querySelector('.schedule-dialog').addEventListener('close',()=>{applyPresentation();syncStorageWarning();if(pending){pending=false;timedRefresh();}});
-  document.addEventListener('close',e=>{if(externalPending)queueMicrotask(reconcileExternal);if(e.target.id==='egg-secret'&&pending){pending=false;timedRefresh();}},true);
+  document.addEventListener('close',e=>{if(externalPending)queueMicrotask(reconcileExternal);else queueMicrotask(scheduleSync);if(e.target.id==='egg-secret'&&pending){pending=false;timedRefresh();}},true);
   timedRefresh();
   void globalThis.RaspisonNetwork.initialContact(loaded.introPending===true,(pending,directSetup=false)=>window.RaspisonDelivery?.firstContact(pending,directSetup));
 })();
